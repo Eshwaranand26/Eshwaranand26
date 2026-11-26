@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="56" viewBox="0 0 280 56" role="img" aria-label="ASK Send me an email"><title>ASK Send me an email</title><style>
+  .sans{font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif} .mono{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace}
+  .t{fill:#1f2328} .m{fill:#59636e} .u{fill:#1a7f37} .d{fill:#cf222e}
+  .a{fill:#3b5bdb} .am{fill:#9a6700}
+  .fade{animation:fade .8s ease-out both}
+  .rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+  .grow{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+  .growx{transform-box:fill-box;transform-origin:left;animation:growx 1.2s cubic-bezier(.2,.8,.2,1) both}
+  .draw{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 2.4s cubic-bezier(.4,0,.2,1) both}
+  .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}
+  .blink{animation:blink 1.2s steps(2,start) infinite}
+  @keyframes fade{from{opacity:0}}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  @keyframes grow{from{transform:scaleY(0)}}
+  @keyframes growx{from{transform:scaleX(0)}}
+  @keyframes draw{from{stroke-dashoffset:1}}
+  @keyframes pulse{50%{transform:scale(1.9);opacity:0}}
+  @keyframes blink{to{visibility:hidden}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect x=".5" y=".5" width="279" height="55" rx="14" fill="#ffffff" stroke="#d0d7de"/><rect x="10" y="12" width="52" height="32" rx="7" fill="#3b5bdb"/>
+<text x="36" y="33" text-anchor="middle" class="mono" fill="#ffffff" font-size="12" font-weight="800">ASK</text>
+<text x="76" y="34" class="sans t" font-size="15" font-weight="700">Send me an email</text>
+<text x="262" y="34" text-anchor="end" class="mono" fill="#3b5bdb" font-size="15">→</text></svg>

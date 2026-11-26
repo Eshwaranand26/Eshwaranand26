@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="250" viewBox="0 0 440 250" role="img" aria-label="EV Go-To-Market: How would a ₹11 lakh city EV win India? Market sizing, segments and a beta plan. ~$48B market sized; 5 segments ranked; 75 user beta designed"><title>EV Go-To-Market: How would a ₹11 lakh city EV win India? Market sizing, segments and a beta plan. ~$48B market sized; 5 segments ranked; 75 user beta designed</title><style>
+  .sans{font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif} .mono{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace}
+  .t{fill:#1f2328} .m{fill:#59636e} .u{fill:#1a7f37} .d{fill:#cf222e}
+  .a{fill:#3b5bdb} .am{fill:#9a6700}
+  .fade{animation:fade .8s ease-out both}
+  .rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+  .grow{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+  .growx{transform-box:fill-box;transform-origin:left;animation:growx 1.2s cubic-bezier(.2,.8,.2,1) both}
+  .draw{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 2.4s cubic-bezier(.4,0,.2,1) both}
+  .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}
+  .blink{animation:blink 1.2s steps(2,start) infinite}
+  @keyframes fade{from{opacity:0}}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  @keyframes grow{from{transform:scaleY(0)}}
+  @keyframes growx{from{transform:scaleX(0)}}
+  @keyframes draw{from{stroke-dashoffset:1}}
+  @keyframes pulse{50%{transform:scale(1.9);opacity:0}}
+  @keyframes blink{to{visibility:hidden}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect x=".5" y=".5" width="439" height="249" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="36" class="mono a" font-size="13" font-weight="700" letter-spacing="1.5">$EVGO</text>
+<text x="80" y="36" class="mono u" font-size="11" font-weight="700">▲</text>
+<rect x="294" y="20" width="122" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="355" y="35" text-anchor="middle" class="mono m" font-size="10.5" font-weight="700">STRATEGY · GTM</text>
+<g class="rise" style="animation-delay:0.10s"><text x="24" y="74" class="sans t" font-size="22" font-weight="800">EV Go-To-Market</text></g>
+<g class="rise" style="animation-delay:0.20s"><text x="24" y="102" class="sans m" font-size="13.5">How would a ₹11 lakh city EV win India?</text>
+<text x="24" y="121" class="sans m" font-size="13.5">Market sizing, segments and a beta plan.</text></g>
+<line x1="24" x2="416" y1="148" y2="148" stroke="#eaeef2"/>
+<path d="M330.0,88.0 L334.1,86.1 L338.2,83.9 L342.3,80.9 L346.4,79.1 L350.5,76.2 L354.6,78.2 L358.7,77.8 L362.8,74.2 L366.9,72.2 L371.0,68.9 L375.0,69.8 L379.1,68.8 L383.2,69.1 L387.3,67.7 L391.4,66.1 L395.5,66.8 L399.6,66.4 L403.7,65.7 L407.8,61.5 L411.9,58.1 L416.0,58.0" pathLength="1" fill="none" stroke="#1a7f37" stroke-width="1.8" stroke-linejoin="round" class="draw" style="animation-delay:0.40s"/>
+<g class="rise" style="animation-delay:0.50s"><text x="24" y="190" class="sans t" font-size="21" font-weight="800">~$48B</text><text x="24" y="208" class="sans m" font-size="11.5">market sized</text></g><g class="rise" style="animation-delay:0.62s"><text x="160" y="190" class="sans t" font-size="21" font-weight="800">5</text><text x="160" y="208" class="sans m" font-size="11.5">segments ranked</text></g><g class="rise" style="animation-delay:0.74s"><text x="296" y="190" class="sans t" font-size="21" font-weight="800">75</text><text x="296" y="208" class="sans m" font-size="11.5">user beta designed</text></g>
+<text x="24" y="234" class="mono m" font-size="11">VIEW REPO <tspan class="a">→</tspan></text></svg>
