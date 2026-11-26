@@ -2,18 +2,19 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg" />
-  <img src="assets/hero-light.svg" width="100%" alt="$ESHW, Eshwar Anand: Product, Data and AI. B.Tech Biotechnology and Bioinformatics at IIT Hyderabad, class of 2027. A stock chart climbs from 2023 to an IPO in 2027." />
+  <img src="assets/hero-light.svg" width="100%" alt="$ESHW, Eshwar Anand. B.Tech in Biotechnology and Bioinformatics at IIT Hyderabad, class of 2027. A stock chart climbs from 2023 to graduation in 2027. Outlook: early stage, still growing." />
 </picture>
 
 <br />
 
 ### The prospectus
 
-I study **Biotechnology & Bioinformatics at IIT Hyderabad**, and I like the space where building something meets getting people to use it.
-At a drone-delivery startup I helped take the network across **20+ campuses and 10,000+ users**. On my own I build data and AI tools that answer
-everyday questions, like *"is that WhatsApp forward Uncle just sent actually true?"*
+Hi, I'm Eshwar, a final-year B.Tech student in **Biotechnology & Bioinformatics at IIT Hyderabad**.
+I spent a summer doing business development at a drone-delivery startup, and most of my other time goes into small projects
+in data, machine learning and strategy, mostly to understand how things actually work. I'm early in my career and I enjoy
+learning from people who know more than I do.
 
-**Looking for:** 2027 new-grad roles in **product**, **business & data analytics**, and **applied AI**. Hyderabad, anywhere in India, or remote.
+**Looking for:** 2027 new-grad roles. I'm open across teams and happy to go wherever I can learn quickly and be useful.
 
 <br />
 
@@ -31,33 +32,33 @@ everyday questions, like *"is that WhatsApp forward Uncle just sent actually tru
 <a href="https://github.com/Eshwaranand26/Mental_Health_Score_Predictor"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-mind-dark.svg" /><img src="assets/card-mind-light.svg" width="49%" alt="Mental Health Predictor: predicts student wellbeing from 5,000 survey records, R² 0.88 vs 0.75 baseline, served as a web API." /></picture></a>
 </p>
 
-### Earnings report
+### Experience
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/earnings-dark.svg" />
   <img src="assets/earnings-light.svg" width="100%" alt="Business Development Intern at QuickVerse, a drone-enabled delivery startup, March to July 2025: 20+ campuses, 10,000+ users, 3x engagement, 50% faster fulfilment, 10+ vendor partnerships." />
 </picture>
 
-### Sector exposure
+### Skills
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/sectors-dark.svg" />
   <img src="assets/sectors-light.svg" width="100%" alt="Skills in four groups: Product and Strategy, Data and Analytics, AI and ML, Build and Ship." />
 </picture>
 
-### Trading volume
+### Activity
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/volume-dark.svg" />
   <img src="assets/volume-light.svg" width="100%" alt="My GitHub contributions over the last 12 months as a trading-volume chart, refreshed daily." />
 </picture>
 
-### Analyst notes
+### A few other things
 
 <table>
 <tr>
 <td width="50%">📈 <b>Top 3.5% of 10,000 traders</b> in the NinjaTrader Arena qualifier, through to the Grand Finale. Also a certified funded trader.</td>
-<td width="50%">🧬 <b>Reads DNA and dashboards.</b> Bioinformatics taught me to find the signal in very noisy data.</td>
+<td width="50%">🧬 <b>Biology background.</b> Bioinformatics has been good practice in finding the signal in very noisy data.</td>
 </tr>
 <tr>
 <td>🎌 <b>Ran 5 Otaku Club events</b> for 150+ people, and ran weekly promotion for IIT Hyderabad's Cultural Council.</td>
@@ -67,7 +68,7 @@ everyday questions, like *"is that WhatsApp forward Uncle just sent actually tru
 
 <br />
 
-### Place an order
+### Say hello
 
 <p>
 <a href="https://linkedin.com/in/eshwar-anand-950b4a345"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/btn-linkedin-dark.svg" /><img src="assets/btn-linkedin-light.svg" height="48" alt="Connect on LinkedIn" /></picture></a>
@@ -75,4 +76,4 @@ everyday questions, like *"is that WhatsApp forward Uncle just sent actually tru
 <a href="https://github.com/Eshwaranand26?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/btn-repos-dark.svg" /><img src="assets/btn-repos-light.svg" height="48" alt="All my repositories" /></picture></a>
 </p>
 
-<sub>Disclaimer: this is not financial advice. Past performance is, however, a strong indicator of future results.</sub>
+<sub>Not financial advice. Still early, still learning, and always glad to hear feedback.</sub>
