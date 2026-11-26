@@ -4,9 +4,9 @@
 Stdlib only:  python scripts/build.py
 .github/workflows/build.yml re-runs it daily so the "sea miles" chart stays current.
 
-Look: an original pirate wanted poster nailed to a harbour post, in a straw-hat
-palette (straw yellow, vest red, sea blue, parchment, ink). Daylight harbour in
-light mode, night sea with stars in dark mode.
+Look: an original pirate wanted poster pinned to an antique sea chart, in a straw-hat
+palette (straw yellow, vest red, sea blue, parchment, ink). Dark mode is the same
+chart, tea-stained deeper.
 Display type is Rye (SIL Open Font License, see scripts/fonts/OFL-Rye.txt),
 subset and embedded so it renders inside GitHub's <img> sandbox.
 """
@@ -35,12 +35,11 @@ INK, INK2 = "#2B1B10", "#6E4F33"
 RED, STRAW, SEA, SEA2, LEAF, WOOD = "#C0262D", "#E9B640", "#2F6FA3", "#1F4E79", "#5E8C3A", "#7A4A26"
 
 THEMES = {
+    # dark mode is the same chart, tea-stained a few shades deeper so it sits calmly on GitHub's dark page
     "light": dict(paper="#F1DEB0", edge="#C9A25E", panel="#E8CF96", bubble="#FBF3DF",
-                  sky="#CDE7F7", sky2="#F7EBCB", sea=SEA, sea2=SEA2, skyink=INK, skymuted="#4A5B6B",
-                  route=INK),
+                  chart="#E9D3A2", chartedge="#B88E4C", skyink=INK, skymuted=INK2, route=INK),
     "dark": dict(paper="#E2C68D", edge="#A9864A", panel="#D6B676", bubble="#F1E3C2",
-                 sky="#0A1628", sky2="#173356", sea="#1B4A7A", sea2="#0E2A47", skyink="#F3E6C8",
-                 skymuted="#A7B4C4", route="#F3E6C8"),
+                 chart="#C9A66C", chartedge="#7A5828", skyink=INK, skymuted="#4E3621", route=INK),
 }
 
 
@@ -198,26 +197,54 @@ def bez_pt(a, b, c, d, s):
 
 def hero(t, theme):
     W, H = 900, 500
-    night = theme == "dark"
-    horizon = 452
 
-    # sky, sun or moon, stars or clouds
-    sky = (f'<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["sky"]}"/>'
-           f'<stop offset="1" stop-color="{t["sky2"]}"/></linearGradient></defs>'
-           f'<rect width="{W}" height="{H}" rx="14" fill="url(#skyg)"/>')
-    if night:
-        rnd = random.Random(5)
-        for _ in range(46):
-            x, y = rnd.uniform(440, 890), rnd.uniform(14, 420)
-            sky += (f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{rnd.uniform(.6, 1.6):.1f}" fill="#F3E6C8" class="tw" '
-                    f'style="animation-delay:{rnd.uniform(0, 4):.1f}s;animation-duration:{rnd.uniform(2.5, 5):.1f}s"/>')
-        sky += (f'<circle cx="852" cy="58" r="20" fill="#F3E6C8"/><circle cx="845" cy="52" r="4" fill="#DCCFAF"/>'
-                f'<circle cx="858" cy="64" r="3" fill="#DCCFAF"/><circle cx="852" cy="58" r="34" fill="#F3E6C8" opacity=".08"/>')
-    else:
-        sky += f'<circle cx="852" cy="58" r="22" fill="{STRAW}" opacity=".9"/><circle cx="852" cy="58" r="38" fill="{STRAW}" opacity=".18" class="throb"/>'
-        for cx, cy, sc, dl in [(560, 70, 1.0, 0), (760, 120, .7, 3)]:
-            sky += (f'<g class="cloud" style="animation-delay:-{dl}s"><g transform="translate({cx},{cy}) scale({sc})" fill="#FFFFFF" opacity=".85">'
-                    f'<circle cx="0" cy="0" r="16"/><circle cx="18" cy="-6" r="20"/><circle cx="40" cy="0" r="15"/><rect x="-2" y="0" width="44" height="14" rx="7"/></g></g>')
+    # the backdrop: an old sea chart (grid, rhumb lines, compass rose), same parchment family as the poster
+    CX, CY = 846, 428
+    chart = (f'<defs><radialGradient id="cvig" cx=".5" cy=".5" r=".72"><stop offset=".45" stop-color="{t["chartedge"]}" stop-opacity="0"/>'
+             f'<stop offset="1" stop-color="{t["chartedge"]}" stop-opacity=".95"/></radialGradient>'
+             f'<clipPath id="hc"><rect width="{W}" height="{H}" rx="14"/></clipPath></defs>'
+             f'<rect width="{W}" height="{H}" rx="14" fill="{t["chart"]}"/><g clip-path="url(#hc)">')
+    for k in range(16):
+        a = k * math.pi / 8
+        chart += (f'<line x1="{CX}" y1="{CY}" x2="{CX + math.cos(a)*1100:.0f}" y2="{CY + math.sin(a)*1100:.0f}" '
+                  f'stroke="{INK}" stroke-opacity="{".16" if k % 2 == 0 else ".08"}" stroke-width=".8"/>')
+    for x in range(75, W, 75):
+        chart += f'<line x1="{x}" x2="{x}" y1="0" y2="{H}" stroke="{INK}" stroke-opacity=".10" stroke-dasharray="1 5"/>'
+    for y in range(62, H, 75):
+        chart += f'<line x1="0" x2="{W}" y1="{y}" y2="{y}" stroke="{INK}" stroke-opacity=".10" stroke-dasharray="1 5"/>'
+    for i, x in enumerate(range(450, W - 20, 75)):
+        chart += f'<text x="{x+3}" y="28" class="ty ink2" font-size="9" opacity=".7">{17 + i}°N</text>'
+    rnd = random.Random(8)
+    near = [(506, 352), (618, 226), (746, 330), (840, 176), (CX, CY), (560, 70), (650, 75)]
+    waves, placed = "", 0
+    while placed < 26:
+        x, y = rnd.uniform(450, 880), rnd.uniform(110, 470)
+        if any(math.hypot(x - a, y - b) < 58 for a, b in near):
+            continue
+        placed += 1
+        waves += (f'<path class="wv" style="animation-delay:-{rnd.uniform(0, 4):.1f}s" d="M{x:.0f},{y:.0f} q5,-5 10,0 q5,-5 10,0" '
+                  f'fill="none" stroke="{SEA}" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>')
+    chart += waves + '</g>'
+    chart += (f'<rect width="{W}" height="{H}" rx="14" fill="url(#grain)"/><rect width="{W}" height="{H}" rx="14" fill="url(#cvig)"/>'
+              f'<rect x="10" y="10" width="{W-20}" height="{H-20}" rx="8" fill="none" stroke="{INK2}" stroke-opacity=".55" stroke-width="1.2"/>'
+              f'<rect x="14" y="14" width="{W-28}" height="{H-28}" rx="6" fill="none" stroke="{INK2}" stroke-opacity=".4" stroke-width=".6"/>')
+    star = ""
+    for k in range(8):
+        a = k * math.pi / 4 - math.pi / 2
+        L = 32 if k % 2 == 0 else 17
+        tip = (CX + math.cos(a) * L, CY + math.sin(a) * L)
+        for side, fill in ((1, INK), (-1, t["paper"])):
+            b = a + side * math.pi / 4
+            base = (CX + math.cos(b) * 6, CY + math.sin(b) * 6)
+            star += (f'<path d="M{CX},{CY} L{tip[0]:.1f},{tip[1]:.1f} L{base[0]:.1f},{base[1]:.1f} Z" fill="{fill}" '
+                     f'stroke="{INK}" stroke-width=".7"/>')
+    compass = (f'<circle cx="{CX}" cy="{CY}" r="36" fill="none" stroke="{INK2}" stroke-width="1"/>'
+               f'<circle cx="{CX}" cy="{CY}" r="40" fill="none" stroke="{INK2}" stroke-width=".5" stroke-dasharray="1 3"/>'
+               f'<g class="needle">{star}<circle cx="{CX}" cy="{CY}" r="2.5" fill="{RED}"/></g>'
+               f'<text x="{CX}" y="{CY-44}" text-anchor="middle" class="d ink" font-size="13">N</text>')
+    whale = (f'<g class="whale"><path d="M640,452 C640,440 636,430 628,424 C636,426 641,430 644,436 C647,430 652,426 660,424 '
+             f'C652,430 648,440 648,452 Z" fill="{SEA}" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/></g>'
+             f'<path d="M626,454 q6,-5 12,0 q6,-5 12,0 q6,-5 12,0" fill="none" stroke="{SEA}" stroke-width="1.6" stroke-linecap="round"/>')
 
     # the route: four islands joined by dotted sea lanes
     isl = [(506, 352, "2023", "Joined IIT Hyderabad", "below"), (618, 226, "2025", "Interned at QuickVerse", "above"),
@@ -258,26 +285,17 @@ def hero(t, theme):
              f'<path d="{d_route}" fill="none" stroke="{t["route"]}" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round" '
              f'mask="url(#rm)" opacity=".85"/><path id="route" d="{d_route}" fill="none"/>')
     voyage = (f'<g opacity="0"><set attributeName="opacity" to="1" begin="{R0}s" fill="freeze"/>'
-              f'<animateMotion dur="{RD}s" begin="{R0}s" fill="freeze" calcMode="spline" keyTimes="0;1" keyPoints="0;1" '
+              f'<animateMotion dur="{RD}s" begin="{R0}s" fill="freeze" calcMode="spline" keyTimes="0;1" keyPoints="0;.93" '
               f'keySplines="{" ".join(map(str, EASE))}"><mpath xlink:href="#route"/></animateMotion>'
               f'<g transform="translate(0,-6)">{ship(.9)}</g></g>')
 
-    title = (f'<g class="rise"{delay(.9)}><text x="470" y="62" class="d sk" font-size="24">The route so far</text>'
-             f'<text x="471" y="84" class="s skm" font-size="13" font-style="italic">four islands, one small ship, still sailing</text></g>')
+    title = (f'<g class="rise"{delay(.9)}><text x="470" y="66" class="d sk" font-size="24">The route so far</text>'
+             f'<text x="471" y="88" class="s skm" font-size="13" font-style="italic">four islands, one small ship, still sailing</text></g>')
 
-    # sea
-    def wave(y, amp, length, color, cls):
-        d = f"M{-length*2},{y} " + " ".join(f"q{length/4},{-amp} {length/2},0 t{length/2},0" for _ in range(int((W + length * 4) / length)))
-        return f'<path class="{cls}" d="{d} L{W+length*2},{H} L{-length*2},{H} Z" fill="{color}"/>'
-    sea = (f'<clipPath id="hc"><rect width="{W}" height="{H}" rx="14"/></clipPath><g clip-path="url(#hc)">'
-           + wave(horizon, 5, 120, t["sea2"], "w1") + wave(horizon + 14, 6, 150, t["sea"], "w2")
-           + f'<path d="M0,{horizon+30} L{W},{horizon+30}" stroke="#FFFFFF" stroke-opacity=".12" stroke-dasharray="20 40" class="w3"/></g>')
-
-    # the post and the poster
-    post = (f'<rect x="222" y="0" width="18" height="{horizon+20}" fill="{WOOD}"/>'
-            f'<path d="M226,0 L226,{horizon+20} M234,30 L234,{horizon}" stroke="{INK}" stroke-opacity=".25"/>')
-    px, py, pw, ph = 40, 20, 382, 420
+    # the poster is pinned straight onto the chart; a soft shadow lifts it off the paper
+    px, py, pw, ph = 40, 40, 382, 420
     cx = px + pw / 2
+    shadow = f'<path d="{torn(px+5, py+7, pw, ph, 3)}" fill="{INK}" opacity=".16"/>'
     vals = walk(34, 26)
     lo, hi = min(vals), max(vals)
     fx0, fy0, fx1, fy1 = px + 34, py + 92, px + pw - 34, py + 262
@@ -320,12 +338,13 @@ def hero(t, theme):
 @keyframes stamp{{from{{opacity:0;transform:scale(2.4) rotate(-18deg)}}}}
 .splash{{opacity:0;transform-box:fill-box;transform-origin:center;animation:splash .7s ease-out 3.15s both}}
 @keyframes splash{{from{{opacity:.6;transform:scale(.5)}}to{{opacity:0;transform:scale(1.6)}}}}
-.w1{{animation:w 7s linear infinite}} .w2{{animation:w2 10s linear infinite}} .w3{{animation:w 5s linear infinite}}
-@keyframes w{{to{{transform:translateX(120px)}}}} @keyframes w2{{to{{transform:translateX(-150px)}}}}
-.tw{{animation:tw 3s ease-in-out infinite}} @keyframes tw{{50%{{opacity:.2}}}}
-.cloud{{animation:cloud 16s ease-in-out infinite alternate}} @keyframes cloud{{to{{transform:translateX(46px)}}}}"""
+.wv{{animation:wv 3.6s ease-in-out infinite}} @keyframes wv{{50%{{transform:translateY(-2.5px)}}}}
+.needle{{transform-box:view-box;transform-origin:846px 428px;animation:needle 6s ease-in-out infinite}}
+@keyframes needle{{0%,100%{{transform:rotate(-7deg)}}50%{{transform:rotate(9deg)}}}}
+.whale{{animation:whale 9s ease-in-out infinite}}
+@keyframes whale{{0%,55%,100%{{transform:translateY(24px);opacity:0}}65%,85%{{transform:none;opacity:1}}}}"""
 
-    body = sky + title + route + islands + xmark + voyage + sea + post + poster
+    body = chart + compass + whale + title + route + islands + xmark + voyage + shadow + poster
     title_txt = ("Wanted poster for Eshwar Anand, nailed to a harbour post. A red bounty-history chart climbs from 2023 to 2027, "
                  "'Open to 2027 roles', bounty still rising, stamped IIT Hyderabad, B.Tech class of 2027. Beside it a small ship "
                  "sails a dotted route across four islands: 2023 joined IIT Hyderabad, 2025 interned at QuickVerse, "

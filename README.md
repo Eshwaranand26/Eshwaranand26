@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg" />
-  <img src="assets/hero-light.svg" width="100%" alt="Wanted poster for Eshwar Anand: a bounty-history chart climbing from 2023 to 2027, open to 2027 roles, stamped IIT Hyderabad class of 2027. Beside it a small ship sails across four islands: IIT Hyderabad, QuickVerse, side projects, graduation." />
+  <img src="assets/hero-light.svg" width="100%" alt="Wanted poster for Eshwar Anand: a bounty-history chart climbing from 2023 to 2027, open to 2027 roles, stamped IIT Hyderabad class of 2027. Beside it, on an old sea chart, a small ship sails across four islands: IIT Hyderabad, QuickVerse, side projects, graduation." />
 </picture>
 
 <br />
