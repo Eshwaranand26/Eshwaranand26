@@ -9,12 +9,15 @@
 
 ### Who's on the poster
 
-Hi, I'm Eshwar, a final-year B.Tech student in **Biotechnology & Bioinformatics at IIT Hyderabad**.
-I spent a summer doing business development at a drone-delivery startup, and most of my other time goes into small projects
-in data, machine learning and strategy, mostly to understand how things actually work. I'm early in my career and I enjoy
-learning from people who know more than I do.
+Hey, I'm Eshwar. I'm in my final year at IIT Hyderabad, studying biotech and bioinformatics, which turned out to be
+a roundabout way into data and product work.
 
-**Looking for:** 2027 new-grad roles. I'm open across teams and happy to go wherever I can learn quickly and be useful.
+In 2025 I interned at QuickVerse, a drone-delivery startup, and spent a lot of that time going college to college
+across Hyderabad and talking to local vendors. Since then I've been building small things on my own: a tool that
+checks WhatsApp forwards against published fact-checks (my family group was the first test), a stock predictor
+that taught me how hard it is to beat a simple baseline, and a few data projects.
+
+I graduate in 2027 and I'm open to roles where I'd learn fast. Product, analytics, data, or something in between.
 
 <br />
 
@@ -57,12 +60,12 @@ learning from people who know more than I do.
 
 <table>
 <tr>
-<td width="50%">📈 <b>Top 3.5% of 10,000 traders</b> in the NinjaTrader Arena qualifier, through to the Grand Finale. Also a certified funded trader.</td>
-<td width="50%">🧬 <b>Biology background.</b> Bioinformatics has been good practice in finding the signal in very noisy data.</td>
+<td width="50%">📈 <b>Trading.</b> Ranked 349th of 10,000 in the NinjaTrader Arena qualifier and made the Grand Finale. I've also passed prop-firm funding evaluations.</td>
+<td width="50%">🧬 <b>Biotech by degree.</b> Bioinformatics turned out to be good practice for working with messy, noisy data.</td>
 </tr>
 <tr>
-<td>🎌 <b>Ran 5 Otaku Club events</b> for 150+ people, and ran weekly promotion for IIT Hyderabad's Cultural Council.</td>
-<td>🎬 <b>Edits video</b> in Premiere Pro and CapCut, and holds a Distinction in Trinity College London's English exam.</td>
+<td>🎌 <b>Otaku Club.</b> Ran 5 events for 150+ people. I also did weekly promo for the Cultural Council.</td>
+<td>🎬 <b>Video.</b> I edit in Premiere Pro and CapCut, mostly for fun. Also got a Distinction in the Trinity English exam.</td>
 </tr>
 </table>
 
@@ -76,4 +79,4 @@ learning from people who know more than I do.
 <a href="https://github.com/Eshwaranand26?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/btn-repos-dark.svg" /><img src="assets/btn-repos-light.svg" height="50" alt="Browse all repositories" /></picture></a>
 </p>
 
-<sub>Poster drawn in code, no real bounties involved. Still early, still learning, and always glad to hear feedback.</sub>
+<sub>Everything above is drawn in code. No real bounties were involved. If you have feedback, I'd genuinely like to hear it.</sub>

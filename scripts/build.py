@@ -99,11 +99,15 @@ def css(t):
   .ink{{fill:{INK}}} .ink2{{fill:{INK2}}} .red{{fill:{RED}}} .sk{{fill:{t['skyink']}}} .skm{{fill:{t['skymuted']}}}
   .rise{{animation:rise .9s cubic-bezier(.16,1,.3,1) both}}
   .pop{{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}}
-  .grow{{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.16,1,.3,1) both}}
+  .grow{{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.34,1.45,.64,1) both}}
   .growx{{transform-box:fill-box;transform-origin:left;animation:growx 1.1s cubic-bezier(.4,0,.2,1) both}}
   .draw{{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 2.2s cubic-bezier(.4,0,.2,1) both}}
   .glint{{stroke-dasharray:.07 .93;animation:glint 3.4s cubic-bezier(.45,0,.55,1) infinite both}}
-  .roll{{animation:roll 1.8s cubic-bezier(.16,1,.3,1) both}}
+  .roll{{animation:roll 1.6s cubic-bezier(.16,1,.3,1) both}}
+  .fade{{animation:fade .5s ease-out both}}
+  .pen{{stroke-dasharray:1;stroke-dashoffset:0;animation:draw .22s cubic-bezier(.4,0,1,1) both}}
+  .stampin{{transform-box:fill-box;transform-origin:center;animation:stampin .42s cubic-bezier(.2,1.5,.4,1) both}}
+  .lup{{animation:lup .55s cubic-bezier(.16,1,.3,1) both}}
   .bob{{animation:bob 2.6s ease-in-out infinite}}
   .throb{{transform-box:fill-box;transform-origin:center;animation:throb 1.8s ease-in-out infinite}}
   @keyframes rise{{from{{opacity:0;transform:translateY(12px)}}}}
@@ -113,6 +117,9 @@ def css(t):
   @keyframes draw{{from{{stroke-dashoffset:1}}}}
   @keyframes glint{{from{{stroke-dashoffset:1.07}}to{{stroke-dashoffset:0}}}}
   @keyframes roll{{from{{transform:translateY(0)}}}}
+  @keyframes fade{{from{{opacity:0}}}}
+  @keyframes stampin{{from{{opacity:0;transform:scale(1.9)}}60%{{opacity:1}}}}
+  @keyframes lup{{from{{opacity:0;transform:translateY(14px)}}}}
   @keyframes bob{{50%{{transform:translateY(-2.5px) rotate(-3deg)}}}}
   @keyframes throb{{50%{{transform:scale(1.18)}}}}
   @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}"""
@@ -170,20 +177,68 @@ def ship(scale=1.0):
             f'<path d="M0,-26 L9,-23 L0,-20 Z" fill="{RED}"/></g></g>')
 
 
-def odometer(x, y, text, size, cls, adv, comma_adv, clip_id, d0):
-    """Digits spin a full turn and land on their value."""
-    out, cx, step = "", x, size * 1.15
-    clip = f'<clipPath id="{clip_id}"><rect x="{x-4}" y="{y-size}" width="{len(text)*adv+20}" height="{size*1.25}"/></clipPath>'
+# Rye advance widths (font units, 2048/em), read once from the font with fontTools so
+# words can be split into separately animated letters and digits without guessing.
+RYE_ADV = {' ': 500, '!': 848, '"': 1059, '#': 1392, '$': 1255, '%': 2314, '&': 1707, "'": 582, '(': 791, ')': 791,
+           '*': 985, '+': 1078, ',': 701, '-': 860, '.': 678, '/': 817, '0': 1463, '1': 923, '2': 1299, '3': 1245,
+           '4': 1424, '5': 1287, '6': 1461, '7': 1250, '8': 1407, '9': 1461, ':': 678, ';': 678, '?': 1174, '~': 1351,
+           'A': 1458, 'B': 1521, 'C': 1320, 'D': 1590, 'E': 1441, 'F': 1351, 'G': 1473, 'H': 1721, 'I': 898, 'J': 1233,
+           'K': 1541, 'L': 1351, 'M': 2094, 'N': 1658, 'O': 1575, 'P': 1424, 'Q': 1575, 'R': 1553, 'S': 1255, 'T': 1510,
+           'U': 1548, 'V': 1417, 'W': 2161, 'X': 1377, 'Y': 1357, 'Z': 1428, '·': 678, '×': 1031, '²': 915}
+DIGIT_ADV = 1463          # digits share one slot width so rolling columns never jitter
+
+
+def adv(ch, size, ls=0.0):
+    return RYE_ADV.get(ch, 1300) * size / 2048 + ls
+
+
+def text_width(text, size, ls=0.0):
+    return sum(adv(c, size, ls) for c in text) - ls
+
+
+def letters(text, x, y, size, cls, anim, d0, step, ls=0.0, anchor="middle"):
+    """Each letter is its own element so it can stamp/rise in on a stagger."""
+    w = text_width(text, size, ls)
+    cx = x - w / 2 if anchor == "middle" else x
+    out, k = "", 0
+    for ch in text:
+        if ch != " ":
+            out += (f'<g class="{anim}" style="animation-delay:{d0 + k*step:.2f}s"><text x="{cx:.1f}" y="{y}" '
+                    f'class="d {cls}" font-size="{size}">{esc(ch)}</text></g>')
+            k += 1
+        cx += adv(ch, size, ls)
+    return out
+
+
+def odometer(x, y, text, size, cls, clip_id, d0, anchor="start"):
+    """Digits spin a full turn and settle on their value; other characters fade in."""
+    step = size * 1.15
+    slot = DIGIT_ADV * size / 2048
+    w = sum(slot if c in "0123456789" else adv(c, size) for c in text)
+    cx = x - w / 2 if anchor == "middle" else x
+    out = ""
     for i, ch in enumerate(text):
-        if ch.isdigit():
+        if ch in "0123456789":
             n = int(ch) + 10
-            col = "".join(f'<text x="{cx}" y="{y + j*step:.1f}" class="d {cls}" font-size="{size}">{j % 10}</text>' for j in range(n + 1))
-            out += (f'<g class="roll" style="transform:translateY(-{n*step:.1f}px);animation-delay:{d0 + i*.07:.2f}s">{col}</g>')
-            cx += adv
+            off = (slot - adv(ch, size)) / 2
+            col = "".join(f'<text x="{cx+off:.1f}" y="{y + j*step:.1f}" class="d {cls}" font-size="{size}">{j % 10}</text>'
+                          for j in range(n + 1))
+            out += f'<g class="roll" style="transform:translateY(-{n*step:.1f}px);animation-delay:{d0 + i*.06:.2f}s">{col}</g>'
+            cx += slot
         else:
-            out += f'<text x="{cx}" y="{y}" class="d {cls}" font-size="{size}">{esc(ch)}</text>'
-            cx += comma_adv
+            out += (f'<g class="fade" style="animation-delay:{d0:.2f}s"><text x="{cx:.1f}" y="{y}" class="d {cls}" '
+                    f'font-size="{size}">{esc(ch)}</text></g>')
+            cx += adv(ch, size)
+    clip = f'<clipPath id="{clip_id}"><rect x="{x - (w/2 if anchor == "middle" else 0) - 4:.1f}" y="{y-size*1.02:.1f}" width="{w+8:.1f}" height="{size*1.3:.1f}"/></clipPath>'
     return clip + f'<g clip-path="url(#{clip_id})">{out}</g>', cx
+
+
+def strike_x(cx, cy, r, d0, width=3.4):
+    """A red X drawn as two quick pen strokes."""
+    return (f'<path d="M{cx-r},{cy-r} L{cx+r},{cy+r}" pathLength="1" stroke="{RED}" stroke-width="{width}" stroke-linecap="round" '
+            f'class="pen" style="animation-delay:{d0:.2f}s"/>'
+            f'<path d="M{cx+r},{cy-r} L{cx-r},{cy+r}" pathLength="1" stroke="{RED}" stroke-width="{width}" stroke-linecap="round" '
+            f'class="pen" style="animation-delay:{d0+.18:.2f}s"/>')
 
 
 # ---------------------------------------------------------------- hero
@@ -200,7 +255,7 @@ def hero(t, theme):
 
     # the backdrop: an old sea chart (grid, rhumb lines, compass rose), same parchment family as the poster
     CX, CY = 846, 428
-    chart = (f'<defs><radialGradient id="cvig" cx=".5" cy=".5" r=".72"><stop offset=".45" stop-color="{t["chartedge"]}" stop-opacity="0"/>'
+    chart = (f'<defs><linearGradient id="sheen" x1="0" x2="1"><stop offset="0" stop-color="#FFF8E6" stop-opacity="0"/><stop offset=".5" stop-color="#FFF8E6" stop-opacity=".55"/><stop offset="1" stop-color="#FFF8E6" stop-opacity="0"/></linearGradient><radialGradient id="cvig" cx=".5" cy=".5" r=".72"><stop offset=".45" stop-color="{t["chartedge"]}" stop-opacity="0"/>'
              f'<stop offset="1" stop-color="{t["chartedge"]}" stop-opacity=".95"/></radialGradient>'
              f'<clipPath id="hc"><rect width="{W}" height="{H}" rx="14"/></clipPath></defs>'
              f'<rect width="{W}" height="{H}" rx="14" fill="{t["chart"]}"/><g clip-path="url(#hc)">')
@@ -259,7 +314,7 @@ def hero(t, theme):
     for i in range(1, len(poly)):
         lens.append(lens[-1] + math.dist(poly[i - 1], poly[i]))
     seg_end = [lens[40 * (k + 1)] / lens[-1] for k in range(3)]
-    R0, RD = 1.4, 4.2                                   # route starts after the poster lands
+    R0, RD = 5.0, 4.4                                   # the voyage starts once the poster story has played
     arrive = [R0 - .2] + [R0 + RD * ease_time(f) for f in seg_end]
 
     islands = ""
@@ -273,12 +328,12 @@ def hero(t, theme):
                 f'fill="none" stroke="{LEAF}" stroke-width="2.2" stroke-linecap="round"/>')
         ly1, ly2 = (y + 30, y + 44) if side == "below" else (y - 62, y - 47)
         last = k == 3
-        islands += (f'<g class="pop"{delay(arrive[k])}><polygon points="{blob}" fill="{STRAW}" stroke="{INK}" stroke-width="1.3"/>{hill}{palm}</g>'
+        art = f'<polygon points="{blob}" fill="{STRAW}" stroke="{INK}" stroke-width="1.3"/>{hill}{palm}'
+        islands += (f'<g opacity=".3">{art}</g><g class="land"{delay(arrive[k])}>{art}</g>'
                     f'<g class="rise"{delay(arrive[k] + .1)}>'
                     f'<text x="{x}" y="{ly1}" text-anchor="middle" class="d {"red" if last else "sk"}" font-size="15">{yr}</text>'
                     f'<text x="{x}" y="{ly2}" text-anchor="middle" class="s skm" font-size="12" font-style="italic">{esc(txt)}</text></g>')
-    xmark = (f'<g class="pop"{delay(arrive[3] + .2)}><g class="throb">'
-             f'<path d="M818,170 L830,182 M830,170 L818,182" stroke="{RED}" stroke-width="4.5" stroke-linecap="round"/></g></g>')
+    xmark = f'<g class="throb" style="animation-delay:{arrive[3]+.7:.2f}s">{strike_x(824, 176, 6, arrive[3] + .25, 4.5)}</g>'
 
     route = (f'<mask id="rm"><path d="{d_route}" fill="none" stroke="#fff" stroke-width="10" pathLength="1" class="draw" '
              f'style="animation-duration:{RD}s;animation-delay:{R0}s"/></mask>'
@@ -288,9 +343,14 @@ def hero(t, theme):
               f'<animateMotion dur="{RD}s" begin="{R0}s" fill="freeze" calcMode="spline" keyTimes="0;1" keyPoints="0;.93" '
               f'keySplines="{" ".join(map(str, EASE))}"><mpath xlink:href="#route"/></animateMotion>'
               f'<g transform="translate(0,-6)">{ship(.9)}</g></g>')
+    for k, lag in enumerate((.10, .2, .3)):
+        voyage += (f'<circle r="{2.4 - k*.6:.1f}" fill="none" stroke="{SEA}" stroke-width="1.2" opacity="0">'
+                   f'<animate attributeName="opacity" values="0;.7;.7;0" keyTimes="0;.1;.85;1" dur="{RD}s" begin="{R0+lag}s" fill="freeze"/>'
+                   f'<animateMotion dur="{RD}s" begin="{R0+lag}s" fill="freeze" calcMode="spline" keyTimes="0;1" keyPoints="0;.93" '
+                   f'keySplines="{" ".join(map(str, EASE))}"><mpath xlink:href="#route"/></animateMotion></circle>')
 
-    title = (f'<g class="rise"{delay(.9)}><text x="470" y="66" class="d sk" font-size="24">The route so far</text>'
-             f'<text x="471" y="88" class="s skm" font-size="13" font-style="italic">four islands, one small ship, still sailing</text></g>')
+    title = (f'<g class="rise"{delay(.3)}><text x="470" y="66" class="d sk" font-size="24">The route so far</text>'
+             f'<text x="471" y="88" class="s skm" font-size="13" font-style="italic">four stops so far, more to come</text></g>')
 
     # the poster is pinned straight onto the chart; a soft shadow lifts it off the paper
     px, py, pw, ph = 40, 40, 382, 420
@@ -303,41 +363,49 @@ def hero(t, theme):
     cpath = "M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in cpts)
     grid = "".join(f'<line x1="{fx0+10}" x2="{fx1-10}" y1="{y}" y2="{y}" stroke="{INK2}" stroke-opacity=".22" stroke-dasharray="3 4"/>'
                    for y in range(fy0 + 40, fy1 - 4, 34))
-    bounty, bx_end = odometer(cx - 108, py + 378, "2,027,000", 30, "ink", 21, 10, "odo", 1.3)
+    bounty, bx_end = odometer(cx - 104, py + 378, "2,027,000", 30, "ink", "odo", 2.7)
     poster = f"""
-<g class="sway">
+<clipPath id="pclip"><path d="{torn(px, py, pw, ph, 3)}"/></clipPath>
+<g class="sway"><g class="jolt">
 {paper(px, py, pw, ph, t, seed=3)}
-<text x="{cx}" y="{py+74}" text-anchor="middle" class="d ink" font-size="68" letter-spacing="3">WANTED</text>
+{letters("WANTED", cx, py+74, 68, "ink", "stampin", 1.0, .09, ls=3)}
 <rect x="{fx0}" y="{fy0}" width="{fx1-fx0}" height="{fy1-fy0}" fill="{t['panel']}" stroke="{INK}" stroke-width="3"/>
 {tlabel(fx0+12, fy0+20, "BOUNTY HISTORY  ·  2023 → 2027", 10)}
 {grid}
-<path d="{cpath} L{cpts[-1][0]:.1f},{fy1-6} L{cpts[0][0]:.1f},{fy1-6} Z" fill="{STRAW}" fill-opacity=".45" class="rise" style="animation-delay:1.6s"/>
-<path d="{cpath}" pathLength="1" fill="none" stroke="{RED}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="draw" style="animation-delay:.6s"/>
-<path d="{cpath}" pathLength="1" fill="none" stroke="#FFF6DC" stroke-width="3.6" stroke-linecap="round" class="glint" style="animation-delay:2.8s"/>
-<circle cx="{cpts[-1][0]:.1f}" cy="{cpts[-1][1]:.1f}" r="5" fill="{RED}" class="pop" style="animation-delay:2.7s"/>
-<text x="{cx}" y="{py+298}" text-anchor="middle" class="d ink" font-size="21" letter-spacing="2">OPEN TO 2027 ROLES</text>
-<text x="{cx}" y="{py+340}" text-anchor="middle" class="d ink" font-size="38" letter-spacing="1">ESHWAR ANAND</text>
-<text x="{cx-128}" y="{py+378}" text-anchor="middle" class="s ink" font-size="24" font-weight="700">₹</text>
+<path d="{cpath} L{cpts[-1][0]:.1f},{fy1-6} L{cpts[0][0]:.1f},{fy1-6} Z" fill="{STRAW}" fill-opacity=".45" class="fade" style="animation-delay:2.9s;animation-duration:.8s"/>
+<path d="{cpath}" pathLength="1" fill="none" stroke="{RED}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="draw" style="animation-delay:1.6s;animation-duration:1.6s"/>
+<path d="{cpath}" pathLength="1" fill="none" stroke="#FFF6DC" stroke-width="3.6" stroke-linecap="round" class="glint" style="animation-delay:5.2s"/>
+<circle cx="{cpts[-1][0]:.1f}" cy="{cpts[-1][1]:.1f}" r="5" fill="{RED}" class="pop" style="animation-delay:3.15s"/>
+<g class="lup" style="animation-delay:2.0s"><text x="{cx}" y="{py+298}" text-anchor="middle" class="d ink" font-size="21" letter-spacing="2">OPEN TO 2027 ROLES</text></g>
+{letters("ESHWAR ANAND", cx, py+340, 38, "ink", "lup", 2.2, .04, ls=1)}
+<g class="fade" style="animation-delay:2.7s"><text x="{cx-120}" y="{py+378}" text-anchor="middle" class="s ink" font-size="24" font-weight="700">₹</text></g>
 {bounty}
-<text x="{bx_end+6}" y="{py+378}" class="d ink" font-size="30">-</text>
-<text x="{cx}" y="{py+404}" text-anchor="middle" class="s ink2" font-size="12.5" font-style="italic">bounty still rising · learning by building small things</text>
+<g class="fade" style="animation-delay:3.6s"><text x="{bx_end+6}" y="{py+378}" class="d ink" font-size="30">-</text></g>
+<g class="fade" style="animation-delay:3.7s"><text x="{cx}" y="{py+404}" text-anchor="middle" class="s ink2" font-size="12.5" font-style="italic">bounty still rising · learning by building small things</text></g>
 <g transform="translate({px+pw-104},{fy1-40}) rotate(-9) scale(.9)"><g class="stamp">
 <g><rect x="-74" y="-25" width="148" height="50" rx="5" fill="none" stroke="{RED}" stroke-width="3"/>
 <rect x="-68" y="-19" width="136" height="38" rx="3" fill="none" stroke="{RED}" stroke-width="1"/>
 <text x="0" y="-2" text-anchor="middle" class="d red" font-size="15">IIT HYDERABAD</text>
 <text x="0" y="13" text-anchor="middle" class="ty red" font-size="9.5" font-weight="700" letter-spacing=".4">B.TECH · CLASS OF '27</text></g></g>
 <circle r="40" fill="none" stroke="{RED}" stroke-width="2" class="splash"/></g>
-<circle cx="{px+26}" cy="{py+20}" r="6" fill="{RED}" stroke="{INK}" stroke-width="1"/><circle cx="{px+24}" cy="{py+18}" r="1.8" fill="#fff" opacity=".7"/>
-<circle cx="{px+pw-26}" cy="{py+20}" r="6" fill="{RED}" stroke="{INK}" stroke-width="1"/><circle cx="{px+pw-28}" cy="{py+18}" r="1.8" fill="#fff" opacity=".7"/>
-</g>"""
+<g class="pop" style="animation-delay:.75s"><circle cx="{px+26}" cy="{py+20}" r="6" fill="{RED}" stroke="{INK}" stroke-width="1"/><circle cx="{px+24}" cy="{py+18}" r="1.8" fill="#fff" opacity=".7"/></g>
+<g class="pop" style="animation-delay:.85s"><circle cx="{px+pw-26}" cy="{py+20}" r="6" fill="{RED}" stroke="{INK}" stroke-width="1"/><circle cx="{px+pw-28}" cy="{py+18}" r="1.8" fill="#fff" opacity=".7"/></g>
+<g clip-path="url(#pclip)"><rect class="sheen" x="{px-160}" y="{py-40}" width="110" height="{ph+80}" fill="url(#sheen)" transform="skewX(-18)"/></g>
+</g></g>"""
     hero_css = f"""
-.sway{{transform-box:view-box;transform-origin:{cx}px {py+20}px;animation:drop 1.1s cubic-bezier(.34,1.56,.64,1) both, sway 7s ease-in-out 1.1s infinite}}
-@keyframes drop{{from{{opacity:0;transform:translateY(-40px) rotate(-7deg)}}}}
-@keyframes sway{{0%,100%{{transform:rotate(0deg)}}50%{{transform:rotate(-1.4deg)}}}}
-.stamp{{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) 3s both}}
-@keyframes stamp{{from{{opacity:0;transform:scale(2.4) rotate(-18deg)}}}}
-.splash{{opacity:0;transform-box:fill-box;transform-origin:center;animation:splash .7s ease-out 3.15s both}}
-@keyframes splash{{from{{opacity:.6;transform:scale(.5)}}to{{opacity:0;transform:scale(1.6)}}}}
+.sway{{transform-box:view-box;transform-origin:{cx}px {py+20}px;animation:drop .85s cubic-bezier(.3,0,.2,1) both, sway 8s ease-in-out .85s infinite}}
+@keyframes drop{{0%{{opacity:0;transform:translateY(-70px) rotate(-5deg)}}55%{{opacity:1;transform:translateY(5px) rotate(.6deg) scale(1.01,.975)}}78%{{transform:translateY(-3px) rotate(-.3deg)}}100%{{transform:none}}}}
+@keyframes sway{{0%,100%{{transform:rotate(0deg)}}50%{{transform:rotate(-1.1deg)}}}}
+.jolt{{transform-box:view-box;transform-origin:{cx}px {py+20}px;animation:jolt .4s ease-out 4.45s both}}
+@keyframes jolt{{0%{{transform:none}}25%{{transform:translateY(3px) scale(.997)}}60%{{transform:translateY(-1px)}}100%{{transform:none}}}}
+.stamp{{transform-box:fill-box;transform-origin:center;animation:stamp .85s cubic-bezier(.3,0,.2,1) 3.65s both}}
+@keyframes stamp{{0%{{opacity:0;transform:scale(2.6) rotate(-20deg)}}45%{{opacity:.9;transform:scale(1.45) rotate(-14deg)}}62%{{transform:scale(1.5) rotate(-14deg)}}88%{{opacity:1;transform:scale(.93) rotate(0deg)}}100%{{transform:none}}}}
+.splash{{opacity:0;transform-box:fill-box;transform-origin:center;animation:splash .7s ease-out 4.45s both}}
+@keyframes splash{{from{{opacity:.7;transform:scale(.5)}}to{{opacity:0;transform:scale(1.7)}}}}
+.sheen{{animation:sheen 11s cubic-bezier(.45,0,.55,1) 4.9s infinite both}}
+@keyframes sheen{{0%{{transform:skewX(-18deg) translateX(0)}}14%,100%{{transform:skewX(-18deg) translateX(640px)}}}}
+.land{{transform-box:fill-box;transform-origin:center;animation:land .5s cubic-bezier(.34,1.56,.64,1) both}}
+@keyframes land{{from{{opacity:0;transform:scale(.6)}}}}
 .wv{{animation:wv 3.6s ease-in-out infinite}} @keyframes wv{{50%{{transform:translateY(-2.5px)}}}}
 .needle{{transform-box:view-box;transform-origin:846px 428px;animation:needle 6s ease-in-out infinite}}
 @keyframes needle{{0%,100%{{transform:rotate(-7deg)}}50%{{transform:rotate(9deg)}}}}
@@ -355,16 +423,16 @@ def hero(t, theme):
 # ---------------------------------------------------------------- project cards
 PROJECTS = [
     dict(slug="stok", file="02", sector="ML · MARKETS", title="SmartStock",
-         desc=["Can you predict tomorrow's move for L&T stock?", "Six models, each checked against a naive baseline."],
+         desc=["Tried to call L&T's next-day move with six", "models, each one up against a simple baseline."],
          stats=[("24 yrs", "of daily data"), ("6", "models compared"), ("63.2%", "vs 58.8% baseline")], seed=3),
     dict(slug="skil", file="03", sector="SQL · ANALYTICS", title="Job Market Skills",
-         desc=["Which data skills are most wanted and best", "paid? Looked for answers in real postings."],
+         desc=["Which data skills get asked for most, and", "which ones pay? Dug through real postings in SQL."],
          stats=[("788K", "job postings"), ("24", "skills compared"), ("8 / 8", "top roles need SQL")], seed=11),
     dict(slug="evgo", file="04", sector="STRATEGY · GTM", title="EV Go-To-Market",
-         desc=["How might a ₹11 lakh city EV find buyers in", "India? Market sizing, segments, a beta plan."],
+         desc=["Could a ₹11 lakh city EV find buyers in India?", "Sized the market and planned a small beta."],
          stats=[("~$48B", "market sized"), ("5", "segments ranked"), ("75", "user beta designed")], seed=5),
     dict(slug="mind", file="05", sector="ML · WELLBEING", title="Mental Health Predictor",
-         desc=["Estimates student wellbeing from sleep, study", "and screen habits, served as a small web API."],
+         desc=["Guesses a student's wellbeing score from sleep,", "study and screen time. Runs behind a small API."],
          stats=[("5,000", "survey records"), ("R² 0.88", "vs 0.75 baseline"), ("API", "+ web frontend")], seed=9),
 ]
 
@@ -378,8 +446,7 @@ def treasure_line(x, y, w, h, seed, d=.3):
     return (f'<mask id="tm"><path d="{p}" fill="none" stroke="#fff" stroke-width="8" pathLength="1" class="draw" '
             f'style="animation-duration:1.6s;animation-delay:{d}s"/></mask>'
             f'<path d="{p}" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" mask="url(#tm)"/>'
-            f'<g class="pop" style="animation-delay:{d+1.5:.2f}s"><path d="M{ex-6},{ey-6} L{ex+6},{ey+6} M{ex+6},{ey-6} L{ex-6},{ey+6}" '
-            f'stroke="{RED}" stroke-width="3.4" stroke-linecap="round"/></g>')
+            + strike_x(ex, ey, 6, d + 1.55))
 
 
 def project_card(p, t, theme):
@@ -387,8 +454,8 @@ def project_card(p, t, theme):
     stats = ""
     for i, (v, lbl) in enumerate(p["stats"]):
         sx = 30 + i * 132
-        stats += (f'<g class="rise"{delay(.5 + i*.1)}><text x="{sx}" y="198" class="d ink" font-size="21">{esc(v)}</text>'
-                  f'<text x="{sx}" y="216" class="s ink2" font-size="11.5" font-style="italic">{esc(lbl)}</text></g>')
+        num, _ = odometer(sx, 198, v, 21, "ink", f"o{i}", .45 + i*.12)
+        stats += (num + f'<g class="rise"{delay(.6 + i*.12)}><text x="{sx}" y="216" class="s ink2" font-size="11.5" font-style="italic">{esc(lbl)}</text></g>')
     body = f"""
 {tlabel(30, 42, f"FILE Nº {p['file']}", 10.5, "red")}
 {tlabel(122, 42, "· WANTED FOR " + p['sector'], 10.5)}
@@ -409,8 +476,8 @@ def flagship(t, theme):
     st = ""
     for i, (v, l) in enumerate(stats):
         sx, sy = 34 + (i % 2) * 230, 206 + (i // 2) * 40
-        st += (f'<g class="rise"{delay(.45+i*.1)}><text x="{sx}" y="{sy}" class="d ink" font-size="23">{v}</text>'
-               f'<text x="{sx + len(v)*17 + 10}" y="{sy}" class="s ink2" font-size="12.5" font-style="italic">{esc(l)}</text></g>')
+        num, end = odometer(sx, sy, v, 23, "ink", f"f{i}", .45 + i*.12)
+        st += num + f'<g class="rise"{delay(.6+i*.12)}><text x="{end + 10:.0f}" y="{sy}" class="s ink2" font-size="12.5" font-style="italic">{esc(l)}</text></g>'
     cx = 516
     chat = f"""
 <rect x="{cx}" y="30" width="356" height="226" rx="10" fill="{t['panel']}" stroke="{INK2}" stroke-opacity=".5"/>
@@ -444,9 +511,9 @@ def flagship(t, theme):
 {tlabel(126, 48, "· MOST WANTED", 10.5)}
 <g class="rise"{delay(.1)}><text x="34" y="92" class="d ink" font-size="27">WhatsApp Forward Checker</text></g>
 <g class="rise"{delay(.2)}>
-<text x="34" y="122" class="s ink2" font-size="14">Paste a forward from the family group. It looks for a published</text>
-<text x="34" y="141" class="s ink2" font-size="14">fact-check and drafts a polite reply you can send back. If it</text>
-<text x="34" y="160" class="s ink2" font-size="14">can't find one, it says "Unverified" instead of guessing.</text></g>
+<text x="34" y="122" class="s ink2" font-size="14">Paste in a forward from the family group. It finds the fact-check</text>
+<text x="34" y="141" class="s ink2" font-size="14">that already exists and writes a polite reply you can send back.</text>
+<text x="34" y="160" class="s ink2" font-size="14">No match? It says "Unverified" rather than making something up.</text></g>
 {st}
 {chat}"""
     write("card-fact", theme, doc(W, H, t, body,
@@ -464,7 +531,7 @@ def earnings(t, theme):
         x = 34 + i * 168
         tiles += f"""<g class="rise"{delay(.35+i*.1)}>
 <path d="{torn(x, 128, 154, 96, 40+i, j=1.4, step=12)}" fill="{t['panel']}" stroke="{INK2}" stroke-opacity=".35"/>
-<text x="{x+16}" y="168" class="d ink" font-size="28">{v}</text>
+{odometer(x+16, 168, v, 28, "ink", f"e{i}", .5+i*.12)[0]}
 <text x="{x+16}" y="189" class="s ink2" font-size="12" font-style="italic">{esc(l)}</text>
 <rect x="{x+16}" y="203" width="122" height="4" rx="2" fill="{INK2}" fill-opacity=".2"/>
 <rect x="{x+16}" y="203" width="{122*f:.0f}" height="4" rx="2" fill="{RED}" class="growx"{delay(.7+i*.1)}/></g>"""
@@ -472,9 +539,9 @@ def earnings(t, theme):
 {tlabel(34, 48, "VOYAGE LOG", 11, "red")}
 {tlabel(W-34, 48, "MAR – JUL 2025  ·  HYDERABAD", 11, anchor="end")}
 <g class="rise"{delay(.1)}><text x="34" y="86" class="d ink" font-size="25">QuickVerse <tspan class="s ink2" font-size="16" font-style="italic">· Business Development Intern</tspan></text></g>
-<g class="rise"{delay(.2)}><text x="34" y="110" class="s ink2" font-size="13.5">A drone-enabled delivery startup for colleges. I worked on campus expansion across Hyderabad: vendors, delivery partners and operations.</text></g>
+<g class="rise"{delay(.2)}><text x="34" y="110" class="s ink2" font-size="13.5">A drone-delivery startup for colleges. I worked on getting it into more Hyderabad campuses: vendors, delivery partners, day-to-day ops.</text></g>
 {tiles}
-<text x="34" y="{H-24}" class="s ink2" font-size="11" font-style="italic">Team results I was part of; the vendor partnerships were ones I negotiated.</text>"""
+<text x="34" y="{H-24}" class="s ink2" font-size="11" font-style="italic">Most of these are team numbers. The vendor deals were the part I handled myself.</text>"""
     write("earnings", theme, doc(W, H, t, body,
                                  "Experience: Business Development Intern at QuickVerse, a drone-enabled delivery startup, March to July 2025. "
                                  "Part of a team that reached 20+ campuses and 10,000+ users, 3x engagement, 50% faster fulfilment; "
@@ -575,8 +642,8 @@ def volume(t, theme, days, repos):
     for i, (v, l) in enumerate([(f"{total:,}", "contributions"), (str(best), "in the busiest week"),
                                 (str(active), "active days"), (str(repos), "public repositories")]):
         y = 100 + i * 38
-        stat += (f'<g class="rise"{delay(.4+i*.1)}><text x="658" y="{y}" class="d ink" font-size="23">{v}</text>'
-                 f'<text x="{658 + len(v)*17 + 10}" y="{y}" class="s ink2" font-size="12.5" font-style="italic">{esc(l)}</text></g>')
+        num, end = odometer(658, y, v, 23, "ink", f"v{i}", .4 + i*.12)
+        stat += num + f'<g class="rise"{delay(.5+i*.12)}><text x="{end + 10:.0f}" y="{y}" class="s ink2" font-size="12.5" font-style="italic">{esc(l)}</text></g>'
     body = f"""
 {tlabel(34, 48, "SEA MILES", 11, "red")}
 {tlabel(W-34, 48, "UPDATED " + dt.date.today().strftime('%d %b %Y').upper(), 11, anchor="end")}
