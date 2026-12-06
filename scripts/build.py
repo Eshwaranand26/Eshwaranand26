@@ -184,7 +184,10 @@ RYE_ADV = {' ': 500, '!': 848, '"': 1059, '#': 1392, '$': 1255, '%': 2314, '&': 
            '4': 1424, '5': 1287, '6': 1461, '7': 1250, '8': 1407, '9': 1461, ':': 678, ';': 678, '?': 1174, '~': 1351,
            'A': 1458, 'B': 1521, 'C': 1320, 'D': 1590, 'E': 1441, 'F': 1351, 'G': 1473, 'H': 1721, 'I': 898, 'J': 1233,
            'K': 1541, 'L': 1351, 'M': 2094, 'N': 1658, 'O': 1575, 'P': 1424, 'Q': 1575, 'R': 1553, 'S': 1255, 'T': 1510,
-           'U': 1548, 'V': 1417, 'W': 2161, 'X': 1377, 'Y': 1357, 'Z': 1428, '·': 678, '×': 1031, '²': 915}
+           'U': 1548, 'V': 1417, 'W': 2161, 'X': 1377, 'Y': 1357, 'Z': 1428, '·': 678, '×': 1031, '²': 915,
+           'a': 1281, 'b': 1383, 'c': 1113, 'd': 1366, 'e': 1220, 'f': 854, 'g': 1226, 'h': 1391, 'i': 716, 'j': 735,
+           'k': 1375, 'l': 734, 'm': 2048, 'n': 1385, 'o': 1375, 'p': 1384, 'q': 1337, 'r': 1101, 's': 1060, 't': 895,
+           'u': 1389, 'v': 1220, 'w': 1837, 'x': 1236, 'y': 1210, 'z': 1207, '’': 701, '—': 1222, '–': 1002}
 DIGIT_ADV = 1463          # digits share one slot width so rolling columns never jitter
 
 
@@ -445,12 +448,13 @@ def treasure_line(x, y, w, h, seed, d=.3):
     ex, ey = pts[-1]
     return (f'<mask id="tm"><path d="{p}" fill="none" stroke="#fff" stroke-width="8" pathLength="1" class="draw" '
             f'style="animation-duration:1.6s;animation-delay:{d}s"/></mask>'
-            f'<path d="{p}" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" mask="url(#tm)"/>'
-            + strike_x(ex, ey, 6, d + 1.55))
+            f'<path d="{p}" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" mask="url(#tm)" class="march"/>'
+            f'<g class="throb" style="animation-delay:{d + 2:.2f}s">' + strike_x(ex, ey, 6, d + 1.55) + '</g>')
 
 
-def project_card(p, t, theme):
+def project_card(p, t, theme, k=0):
     W, H = 440, 256
+    sh, shc = sheen(W, H, 2.5 + k * 1.3, 11)
     stats = ""
     for i, (v, lbl) in enumerate(p["stats"]):
         sx = 30 + i * 132
@@ -465,13 +469,16 @@ def project_card(p, t, theme):
 <line x1="30" x2="{W-30}" y1="154" y2="154" stroke="{INK2}" stroke-opacity=".4" stroke-dasharray="3 4"/>
 {treasure_line(W-96, 26, 62, 22, p['seed'])}
 {stats}
-{tlabel(30, H-24, "FOLLOW THE MAP →", 10, "red")}"""
+{tlabel(30, H-24, "FOLLOW THE MAP", 10, "red")}
+<g class="nudge"><text x="146" y="{H-24}" class="ty red" font-size="11" font-weight="700">→</text></g>
+{sh}"""
     write(f"card-{p['slug']}", theme, doc(W, H, t, body, f"{p['title']}: {' '.join(p['desc'])} "
-                                          + "; ".join(f"{v} {l}" for v, l in p['stats'])))
+                                          + "; ".join(f"{v} {l}" for v, l in p['stats']), shc + AMBIENT_CSS))
 
 
 def flagship(t, theme):
     W, H = 900, 286
+    sh, shc = sheen(W, H, 2.5, 11)
     stats = [("17K", "fact-checks indexed"), ("3", "languages"), ("0", "wrong-source answers"), ("~15", "people use it")]
     st = ""
     for i, (v, l) in enumerate(stats):
@@ -515,37 +522,40 @@ def flagship(t, theme):
 <text x="34" y="141" class="s ink2" font-size="14">that already exists and writes a polite reply you can send back.</text>
 <text x="34" y="160" class="s ink2" font-size="14">No match? It says "Unverified" rather than making something up.</text></g>
 {st}
-{chat}"""
+{chat}
+{sh}"""
     write("card-fact", theme, doc(W, H, t, body,
                                   "WhatsApp Forward Checker: paste a forward and it looks for a published fact-check and drafts a polite reply. "
-                                  "17K fact-checks, 3 languages, 0 wrong-source answers after fixes, used by about 15 people.", c))
+                                  "17K fact-checks, 3 languages, 0 wrong-source answers after fixes, used by about 15 people.", c + shc))
 
 
 # ---------------------------------------------------------------- experience
 def earnings(t, theme):
     W, H = 900, 270
+    sh, shc = sheen(W, H, 3, 12)
     kpis = [("20+", "campuses", .55), ("10K+", "users", .9), ("3×", "user engagement", .75),
             ("+50%", "fulfilment speed", .6), ("10+", "vendor partners", .5)]
     tiles = ""
     for i, (v, l, f) in enumerate(kpis):
         x = 34 + i * 168
-        tiles += f"""<g class="rise"{delay(.35+i*.1)}>
+        tiles += f"""<g class="rise"{delay(.35+i*.1)}><g class="lift" style="animation-delay:{3 + i*.5:.1f}s">
 <path d="{torn(x, 128, 154, 96, 40+i, j=1.4, step=12)}" fill="{t['panel']}" stroke="{INK2}" stroke-opacity=".35"/>
 {odometer(x+16, 168, v, 28, "ink", f"e{i}", .5+i*.12)[0]}
 <text x="{x+16}" y="189" class="s ink2" font-size="12" font-style="italic">{esc(l)}</text>
 <rect x="{x+16}" y="203" width="122" height="4" rx="2" fill="{INK2}" fill-opacity=".2"/>
-<rect x="{x+16}" y="203" width="{122*f:.0f}" height="4" rx="2" fill="{RED}" class="growx"{delay(.7+i*.1)}/></g>"""
+<rect x="{x+16}" y="203" width="{122*f:.0f}" height="4" rx="2" fill="{RED}" class="growx"{delay(.7+i*.1)}/></g></g>"""
     body = f"""
 {tlabel(34, 48, "VOYAGE LOG", 11, "red")}
 {tlabel(W-34, 48, "MAR – JUL 2025  ·  HYDERABAD", 11, anchor="end")}
 <g class="rise"{delay(.1)}><text x="34" y="86" class="d ink" font-size="25">QuickVerse <tspan class="s ink2" font-size="16" font-style="italic">· Business Development Intern</tspan></text></g>
 <g class="rise"{delay(.2)}><text x="34" y="110" class="s ink2" font-size="13.5">A drone-delivery startup for colleges. I worked on getting it into more Hyderabad campuses: vendors, delivery partners, day-to-day ops.</text></g>
 {tiles}
-<text x="34" y="{H-24}" class="s ink2" font-size="11" font-style="italic">Most of these are team numbers. The vendor deals were the part I handled myself.</text>"""
+<text x="34" y="{H-24}" class="s ink2" font-size="11" font-style="italic">Most of these are team numbers. The vendor deals were the part I handled myself.</text>
+{sh}"""
     write("earnings", theme, doc(W, H, t, body,
                                  "Experience: Business Development Intern at QuickVerse, a drone-enabled delivery startup, March to July 2025. "
                                  "Part of a team that reached 20+ campuses and 10,000+ users, 3x engagement, 50% faster fulfilment; "
-                                 "negotiated 10+ vendor partnerships."))
+                                 "negotiated 10+ vendor partnerships.", shc + AMBIENT_CSS))
 
 
 # ---------------------------------------------------------------- skills
@@ -559,6 +569,7 @@ SECTORS = [
 
 def sectors(t, theme):
     W, H = 900, 270
+    sh, shc = sheen(W, H, 3.5, 12)
     span, x, bar, d = W - 68, 34.0, "", .2
     for name, col, items in SECTORS:
         ww = span / len(SECTORS)
@@ -570,14 +581,15 @@ def sectors(t, theme):
     for i, (name, col, items) in enumerate(SECTORS):
         cx = 34 + i * 212
         rows = "".join(f'<text x="{cx}" y="{150 + j*20}" class="s ink" font-size="13.5">{esc(it)}</text>' for j, it in enumerate(items))
-        cols += (f'<g class="rise"{delay(.45+i*.12)}><circle cx="{cx+6}" cy="115" r="6" fill="{col}" stroke="{INK}"/>'
+        cols += (f'<g class="rise"{delay(.45+i*.12)}><circle cx="{cx+6}" cy="115" r="6" fill="{col}" stroke="{INK}" class="ping" style="animation-delay:{2.5 + i*.6:.1f}s"/>'
                  f'<text x="{cx+20}" y="120" class="d ink" font-size="15">{esc(name)}</text>{rows}</g>')
     body = f"""
 {tlabel(34, 48, "ARSENAL", 11, "red")}
 {tlabel(W-34, 48, "STILL ADDING TO THE SHIP", 11, anchor="end")}
 {bar}
-{cols}"""
-    write("sectors", theme, doc(W, H, t, body, "Skills. " + " ".join(f"{n}: {', '.join(i)}." for n, _, i in SECTORS)))
+{cols}
+{sh}"""
+    write("sectors", theme, doc(W, H, t, body, "Skills. " + " ".join(f"{n}: {', '.join(i)}." for n, _, i in SECTORS), shc + AMBIENT_CSS))
 
 
 # ---------------------------------------------------------------- contributions
@@ -611,6 +623,7 @@ def fetch_repo_count():
 
 def volume(t, theme, days, repos):
     W, H = 900, 276
+    sh, shc = sheen(W, H, 3, 12)
     items = list(days.items())
     first_active = next((i for i, (_, c) in enumerate(items) if c), 0)
     start = max(0, min(first_active - 28, len(items) - 7 * 12))
@@ -635,7 +648,10 @@ def volume(t, theme, days, repos):
     if total:
         p = "M" + " L".join(f"{x:.1f},{yb - (yb-top-10)*v/total:.1f}" for x, v in cum)
         line = (f'<path d="{p}" pathLength="1" fill="none" stroke="{RED}" stroke-width="2.2" stroke-linejoin="round" class="draw"{delay(.5)}/>'
-                f'<path d="{p}" pathLength="1" fill="none" stroke="#FFF6DC" stroke-width="2.6" class="glint" style="animation-delay:2.6s"/>')
+                f'<path d="{p}" pathLength="1" fill="none" stroke="#FFF6DC" stroke-width="2.6" class="glint" style="animation-delay:2.6s"/>'
+                f'<g opacity="0">{ship(.62)}<animateMotion dur="12s" begin="2.8s" repeatCount="indefinite" path="{p}" '
+                f'keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1"/>'
+                f'<animate attributeName="opacity" dur="12s" begin="2.8s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.05;.8;.88;1"/></g>')
     first = dt.date.fromisoformat(items[0][0]).strftime("%b %Y").upper()
     last = dt.date.fromisoformat(items[-1][0]).strftime("%b %Y").upper()
     stat = ""
@@ -654,9 +670,323 @@ def volume(t, theme, days, repos):
 <rect x="{x0}" y="{H-36}" width="10" height="10" rx="2" fill="{SEA}" stroke="{INK}"/><text x="{x0+16}" y="{H-27}" class="s ink2" font-size="11.5" font-style="italic">commits per week</text>
 <rect x="{x0+140}" y="{H-32}" width="16" height="2.5" fill="{RED}"/><text x="{x0+162}" y="{H-27}" class="s ink2" font-size="11.5" font-style="italic">running total</text>
 <line x1="634" x2="634" y1="70" y2="{yb+6}" stroke="{INK2}" stroke-opacity=".35" stroke-dasharray="3 4"/>
-{stat}"""
+{stat}
+{sh}"""
     write("volume", theme, doc(W, H, t, body, f"GitHub activity: {total} contributions, {best} in the busiest week, "
-                                             f"{active} active days, {repos} public repositories."))
+                                             f"{active} active days, {repos} public repositories.", shc))
+
+
+# ---------------------------------------------------------------- body text layout
+# Georgia advance widths (2048/em) so paragraphs can be wrapped and phrases highlighted
+# precisely inside an SVG. Other serif fallbacks are a little narrower, which only
+# makes the highlighter look slightly more hand-drawn.
+GEO_ADV = {' ': 494, '!': 678, '"': 843, '#': 1317, '$': 1249, '%': 1674, '&': 1455, "'": 441, '(': 768, ')': 768,
+           '*': 967, '+': 1317, ',': 552, '-': 766, '.': 552, '/': 960, '0': 1257, '1': 880, '2': 1144, '3': 1130,
+           '4': 1157, '5': 1082, '6': 1159, '7': 1029, '8': 1221, '9': 1159, ':': 640, ';': 640, '?': 980, '@': 1902,
+           'A': 1374, 'B': 1339, 'C': 1315, 'D': 1534, 'E': 1338, 'F': 1227, 'G': 1485, 'H': 1669, 'I': 798, 'J': 1060,
+           'K': 1422, 'L': 1236, 'M': 1899, 'N': 1571, 'O': 1524, 'P': 1249, 'Q': 1524, 'R': 1437, 'S': 1149, 'T': 1267,
+           'U': 1549, 'V': 1365, 'W': 1998, 'X': 1455, 'Y': 1260, 'Z': 1232, 'a': 1032, 'b': 1147, 'c': 930, 'd': 1176,
+           'e': 990, 'f': 666, 'g': 1043, 'h': 1192, 'i': 600, 'j': 598, 'k': 1097, 'l': 586, 'm': 1804, 'n': 1210,
+           'o': 1104, 'p': 1170, 'q': 1146, 'r': 839, 's': 885, 't': 707, 'u': 1178, 'v': 1017, 'w': 1510, 'x': 1034,
+           'y': 1008, 'z': 909, '’': 464, '—': 1755, '–': 1317, '·': 572, '₹': 1437}
+
+
+def gw(text, size):
+    return sum(GEO_ADV.get(c, 1100) for c in text) * size / 2048
+
+
+def rich_lines(segments, size, maxw):
+    """segments: [(text, highlighted)]. Returns lines of [(word, hl, x_offset)] wrapped to maxw."""
+    words = [(w, hl) for txt, hl in segments for w in txt.split()]
+    lines, cur, x, sp = [], [], 0.0, gw(" ", size)
+    for w, hl in words:
+        ww = gw(w, size)
+        if cur and x + ww > maxw:
+            lines.append(cur)
+            cur, x = [], 0.0
+        cur.append((w, hl, x))
+        x += ww + sp
+    return lines + ([cur] if cur else [])
+
+
+def paragraph(segments, x, y, size, lead, maxw, d0, cls="ink"):
+    """Wrapped serif paragraph; highlighted phrases get a straw marker swept in behind them."""
+    marks, text, n = "", "", 0
+    lines = rich_lines(segments, size, maxw)
+    for li, line in enumerate(lines):
+        ly = y + li * lead
+        text += f'<text x="{x}" y="{ly:.1f}" class="s {cls}" font-size="{size}" xml:space="preserve">'
+        text += esc(" ".join(w for w, _, _ in line)) + "</text>"
+        run = None
+        for w, hl, ox in line + [("", False, 0)]:
+            if hl and run is None:
+                run = [ox, ox + gw(w, size)]
+            elif hl:
+                run[1] = ox + gw(w, size)
+            elif run is not None:
+                marks += (f'<rect x="{x + run[0] - 3:.1f}" y="{ly - size*.78:.1f}" width="{run[1] - run[0] + 6:.1f}" '
+                          f'height="{size*1.05:.1f}" rx="3" fill="{STRAW}" fill-opacity=".55" class="growx"'
+                          f'{delay(d0 + n*.35)}/>')
+                n += 1
+                run = None
+    return marks + text, y + len(lines) * lead
+
+
+# ---------------------------------------------------------------- ambient extras
+def sheen(W, H, d0=1.5, period=10):
+    """A soft band of light that glides across the paper every few seconds."""
+    k = f"sh{W}x{H}"
+    css_ = (f".{k}{{animation:{k} {period}s cubic-bezier(.45,0,.55,1) infinite both;animation-delay:{d0}s}}"
+            f"@keyframes {k}{{0%{{transform:translateX(-180px)}}22%,100%{{transform:translateX({W+60}px)}}}}")
+    svg = (f'<defs><linearGradient id="shg" x1="0" x2="1"><stop offset="0" stop-color="#FFF8E4" stop-opacity="0"/>'
+           f'<stop offset=".5" stop-color="#FFF8E4" stop-opacity=".42"/><stop offset="1" stop-color="#FFF8E4" stop-opacity="0"/>'
+           f'</linearGradient><clipPath id="shc"><rect x="6" y="6" width="{W-12}" height="{H-12}"/></clipPath></defs>'
+           f'<g clip-path="url(#shc)" pointer-events="none"><g class="{k}"><rect x="0" y="-20" width="110" height="{H+40}" '
+           f'fill="url(#shg)" transform="skewX(-18)"/></g></g>')
+    return svg, css_
+
+
+def waves_strip(x0, x1, y, period=20, cls="wvs"):
+    """A ribbon of little ink waves that drifts sideways forever."""
+    n = int((x1 - x0) / period) + 3
+    d = f"M{x0 - period},{y}" + "".join(f" q{period/4},-4 {period/2},0 q{period/4},4 {period/2},0" for _ in range(n))
+    return (f'<clipPath id="wc{x0}"><rect x="{x0}" y="{y-8}" width="{x1-x0}" height="16"/></clipPath>'
+            f'<g clip-path="url(#wc{x0})"><path class="{cls}" d="{d}" fill="none" stroke="{SEA}" stroke-width="1.6" '
+            f'stroke-linecap="round" opacity=".75"/></g>')
+
+
+AMBIENT_CSS = """
+.wvs{animation:wvs 2.4s linear infinite}@keyframes wvs{to{transform:translateX(20px)}}
+.lift{animation:lift 12s ease-in-out infinite both}@keyframes lift{0%,6%,100%{transform:none}3%{transform:translateY(-4px)}}
+.ping{transform-box:fill-box;transform-origin:center;animation:ping 9s ease-in-out infinite both}
+@keyframes ping{0%,8%,100%{transform:none}4%{transform:scale(1.45)}}
+.march{animation:march 1.4s linear infinite}@keyframes march{to{stroke-dashoffset:-14}}
+.nudge{animation:nudge 2.6s ease-in-out infinite}@keyframes nudge{0%,70%,100%{transform:none}80%{transform:translateX(4px)}}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:swy 7s ease-in-out infinite}
+@keyframes swy{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+"""
+
+
+# ---------------------------------------------------------------- section banners
+def mascot(kind):
+    """Small looping characters that live on the right side of each section banner (x 560..866, y 18..62)."""
+    if kind == "ship":
+        art = f'<g class="m-sail"><g transform="translate(0,50)">{ship(.8)}</g></g>'
+        c = (".m-sail{animation:sail 16s cubic-bezier(.45,0,.55,1) infinite}"
+             "@keyframes sail{0%{transform:translateX(590px);opacity:0}6%{opacity:1}88%{transform:translateX(840px);opacity:1}"
+             "96%,100%{transform:translateX(850px);opacity:0}}")
+        return art + waves_strip(560, 866, 56), c
+    if kind == "drone":
+        rotor = lambda x: (f'<g transform="translate({x},-9)"><ellipse class="rot" cx="0" cy="0" rx="9" ry="1.6" fill="{INK}" '
+                           f'opacity=".75"/></g>')
+        art = (f'<g class="m-fly"><g class="m-hov">'
+               f'<line x1="-14" y1="-6" x2="14" y2="-6" stroke="{INK}" stroke-width="2"/>'
+               f'<line x1="-12" y1="-9" x2="-12" y2="-6" stroke="{INK}" stroke-width="1.6"/>'
+               f'<line x1="12" y1="-9" x2="12" y2="-6" stroke="{INK}" stroke-width="1.6"/>{rotor(-12)}{rotor(12)}'
+               f'<rect x="-7" y="-7" width="14" height="7" rx="3" fill="{RED}" stroke="{INK}" stroke-width="1.2"/>'
+               f'<line x1="0" y1="0" x2="0" y2="6" stroke="{INK}" stroke-width="1"/>'
+               f'<rect x="-6" y="6" width="12" height="9" rx="1" fill="{STRAW}" stroke="{INK}" stroke-width="1.1"/>'
+               f'<line x1="-6" y1="10.5" x2="6" y2="10.5" stroke="{INK}" stroke-width=".7"/></g></g>')
+        c = (".m-fly{animation:fly 14s cubic-bezier(.45,0,.55,1) infinite}"
+             "@keyframes fly{0%{transform:translate(580px,44px);opacity:0}6%{opacity:1}"
+             "30%{transform:translate(680px,30px)}55%{transform:translate(760px,40px)}85%{transform:translate(845px,28px);opacity:1}"
+             "94%,100%{transform:translate(860px,22px);opacity:0}}"
+             ".m-hov{animation:hov 1.2s ease-in-out infinite}@keyframes hov{50%{transform:translateY(-2px) rotate(2deg)}}"
+             ".rot{transform-box:fill-box;transform-origin:center;animation:rot .18s linear infinite}"
+             "@keyframes rot{50%{transform:scaleX(.25)}}")
+        return art, c
+    if kind == "compass":
+        star = (f'<path d="M0,-17 L3,0 L0,17 L-3,0 Z" fill="{INK}"/><path d="M0,-17 L3,0 L-3,0 Z" fill="{RED}"/>'
+                f'<path d="M-12,0 L0,2 L12,0 L0,-2 Z" fill="{INK2}"/>')
+        art = (f'<g transform="translate(830,40)"><circle r="21" fill="none" stroke="{INK2}"/>'
+               f'<circle r="24" fill="none" stroke="{INK2}" stroke-width=".6" stroke-dasharray="1 3"/>'
+               f'<g class="m-ndl">{star}</g><circle r="2" fill="{RED}"/></g>'
+               + "".join(f'<g class="m-spark" style="animation-delay:{i*1.1:.1f}s"><path d="M{x},{y-5} L{x+1.4},{y-1.4} L{x+5},{y} '
+                         f'L{x+1.4},{y+1.4} L{x},{y+5} L{x-1.4},{y+1.4} L{x-5},{y} L{x-1.4},{y-1.4} Z" fill="{STRAW}" '
+                         f'stroke="{INK}" stroke-width=".7"/></g>' for i, (x, y) in enumerate([(780, 28), (796, 54), (764, 46)])))
+        c = (".m-ndl{animation:ndl 5s cubic-bezier(.45,0,.55,1) infinite}"
+             "@keyframes ndl{0%,100%{transform:rotate(-14deg)}30%{transform:rotate(200deg)}55%{transform:rotate(160deg)}75%{transform:rotate(355deg)}}"
+             ".m-spark{transform-box:fill-box;transform-origin:center;animation:spk 3.3s ease-in-out infinite both}"
+             "@keyframes spk{0%,100%{transform:scale(0) rotate(0);opacity:0}20%{transform:scale(1) rotate(45deg);opacity:1}45%{transform:scale(0) rotate(90deg);opacity:0}}")
+        return art, c
+    if kind == "whale":
+        tail = (f'<path d="M-4,0 C-4,-12 -8,-22 -16,-28 C-8,-26 -3,-22 0,-16 C3,-22 8,-26 16,-28 C8,-22 4,-12 4,0 Z" '
+                f'fill="{SEA}" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>')
+        art = (f'<clipPath id="whc"><rect x="560" y="0" width="310" height="57"/></clipPath>'
+               f'<g clip-path="url(#whc)"><g class="m-whale"><g transform="translate(0,57)">{tail}</g></g></g>'
+               + waves_strip(560, 866, 56))
+        c = (".m-whale{animation:whl 10s cubic-bezier(.45,0,.55,1) infinite}"
+             "@keyframes whl{0%,100%{transform:translate(800px,32px)}12%,30%{transform:translate(800px,0)}42%,58%{transform:translate(680px,32px)}"
+             "70%,88%{transform:translate(680px,0)}}")
+        return art, c
+    if kind == "gull":
+        bird = lambda s: (f'<g transform="scale({s})"><path class="m-flap" d="M-14,0 Q-7,-8 0,0 Q7,-8 14,0" fill="none" '
+                          f'stroke="{INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>')
+        art = (f'<g class="m-g1">{bird(1)}</g><g class="m-g2">{bird(.7)}</g>')
+        c = (".m-g1{animation:g1 13s ease-in-out infinite}.m-g2{animation:g2 13s ease-in-out infinite}"
+             "@keyframes g1{0%{transform:translate(590px,44px);opacity:0}8%{opacity:1}50%{transform:translate(720px,26px)}"
+             "90%{transform:translate(850px,38px);opacity:1}100%{transform:translate(870px,34px);opacity:0}}"
+             "@keyframes g2{0%{transform:translate(570px,30px);opacity:0}12%{opacity:1}55%{transform:translate(700px,44px)}"
+             "92%{transform:translate(830px,24px);opacity:1}100%{transform:translate(850px,22px);opacity:0}}"
+             ".m-flap{transform-box:fill-box;transform-origin:center;animation:flp .7s ease-in-out infinite}"
+             "@keyframes flp{50%{transform:scaleY(-.5)}}")
+        return art, c
+    if kind == "bottle":
+        art = (f'<g transform="translate(800,50)"><g class="m-bob">'
+               f'<path d="M-20,-6 Q-22,-14 -14,-15 L8,-15 Q12,-15 14,-12 L22,-11 L22,-5 L14,-4 Q12,-1 8,-1 L-14,-1 Q-22,-2 -20,-6 Z" '
+               f'fill="#CFE3D8" fill-opacity=".85" stroke="{INK}" stroke-width="1.3" stroke-linejoin="round"/>'
+               f'<rect x="22" y="-10.5" width="5" height="5" rx="1" fill="{WOOD}" stroke="{INK}" stroke-width=".9"/>'
+               f'<rect x="-11" y="-12" width="16" height="8" rx="2" fill="#FBF3DF" stroke="{INK2}" stroke-width=".8"/>'
+               f'<line x1="-8" y1="-8" x2="2" y2="-8" stroke="{RED}" stroke-width="1"/></g></g>'
+               + waves_strip(560, 866, 54))
+        c = (".m-bob{animation:mbob 3.2s ease-in-out infinite}"
+             "@keyframes mbob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(5deg)}}")
+        return art, c
+    return "", ""
+
+
+BANNERS = [
+    ("hello", "01", "Who's on the poster", "the short version", "gull"),
+    ("maps", "02", "Treasure maps", "things I've built, tap one to open it", "ship"),
+    ("log", "03", "Voyage log", "where I've worked so far", "drone"),
+    ("arsenal", "04", "Arsenal", "tools I reach for", "compass"),
+    ("miles", "05", "Sea miles", "how much I've been shipping lately", "whale"),
+    ("crew", "06", "Crew notes", "the other things I do", "gull"),
+    ("bottle", "07", "Message in a bottle", "say hi, I'd like that", "bottle"),
+]
+
+
+def banner(t, theme, key, num, title, sub, kind):
+    W, H = 900, 76
+    tw = text_width(title, 25, .4)
+    art, c = mascot(kind)
+    sh, shc = sheen(W, H, 2.2, 12)
+    body = f"""
+{tlabel(30, 33, "CH. " + num, 10, "red")}
+<line x1="30" x2="72" y1="40" y2="40" stroke="{RED}" stroke-width="1.6" pathLength="1" class="draw" style="animation-duration:.6s"/>
+{letters(title, 86, 47, 25, "ink", "stampin", .1, .035, ls=.4, anchor="start")}
+<g class="rise"{delay(.5)}><text x="{86 + tw + 14:.0f}" y="46" class="s ink2" font-size="13" font-style="italic">{esc(sub)}</text></g>
+{art}
+{sh}"""
+    write(f"h-{key}", theme, doc(W, H, t, body, f"{title}: {sub}", c + shc + AMBIENT_CSS))
+
+
+# ---------------------------------------------------------------- intro letter
+INTRO = [
+    [("Hey, I'm Eshwar. I'm in my", False), ("final year at IIT Hyderabad,", True),
+     ("studying biotech and bioinformatics, which turned out to be a roundabout way into data and product work.", False)],
+    [("In 2025 I interned at", False), ("QuickVerse,", True), ("a drone-delivery startup, and spent a lot of that time going", False),
+     ("college to college", True), ("across Hyderabad and talking to local vendors.", False)],
+    [("Since then I've been building small things on my own: a tool that checks WhatsApp forwards against published "
+      "fact-checks (my family group was the first test), a stock predictor that taught me", False),
+     ("how hard it is to beat a simple baseline,", True), ("and a few data projects.", False)],
+    [("I graduate in 2027 and I'm", False), ("open to roles where I'd learn fast.", True),
+     ("Product, analytics, data, or something in between.", False)],
+]
+
+
+def letter(t, theme):
+    W = 900
+    y, body, d = 114, "", 1.2
+    for i, para in enumerate(INTRO):
+        segs = para if i else [(s.replace("Hey, I'm Eshwar. ", ""), h) for s, h in para]
+        p, y2 = paragraph(segs, 34, y, 15, 23, 590, d)
+        body += f'<g class="rise"{delay(.35 + i*.15)}>{p}</g>'
+        d += .5
+        y = y2 + 12
+    H = int(y + 18)
+    sx, sy = 772, 118
+    seal = f"""
+<g transform="translate({sx},{sy})"><g class="sealin"><g class="sway2">
+<path d="{' '.join(('M' if k == 0 else 'L') + f'{math.cos(k*math.pi/12)*(52 + (3 if k % 2 else 0)):.1f},{math.sin(k*math.pi/12)*(52 + (3 if k % 2 else 0)):.1f}' for k in range(24))} Z" fill="{RED}" stroke="#8E1A1F" stroke-width="1.5"/>
+<circle r="40" fill="none" stroke="#FBE3C8" stroke-opacity=".7" stroke-width="1.2"/>
+<circle r="36" fill="none" stroke="#FBE3C8" stroke-opacity=".5" stroke-width=".6" stroke-dasharray="2 3"/>
+<text y="12" text-anchor="middle" class="d" font-size="34" fill="#FBE3C8">EA</text>
+<path d="M-26,-30 A40,40 0 0 1 10,-39" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+</g></g></g>
+<g class="rise"{delay(1.0)}><text x="{sx}" y="{sy+86}" text-anchor="middle" class="s ink2" font-size="12.5" font-style="italic">signed, sealed, still learning</text></g>
+{tlabel(sx, sy+112, "CLASS OF 2027", 10, "red", anchor="middle")}
+{tlabel(sx, sy+128, "OPEN TO ROLES", 10, anchor="middle")}"""
+    c = """
+.sealin{transform-box:fill-box;transform-origin:center;animation:sealin .8s cubic-bezier(.2,1.4,.4,1) .6s both}
+@keyframes sealin{0%{opacity:0;transform:scale(2.2) rotate(-25deg)}55%{opacity:1}}
+.sway2{transform-box:fill-box;transform-origin:center;animation:sway2 9s ease-in-out infinite}
+@keyframes sway2{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}"""
+    sh, shc = sheen(W, H, 3, 11)
+    head = f"""
+{tlabel(34, 44, "LETTER Nº 00", 10.5, "red")}
+{tlabel(140, 44, "· TO WHOEVER IS READING", 10.5)}
+{letters("Hey, I'm Eshwar.", 34, 80, 28, "ink", "lup", .1, .04, ls=.3, anchor="start")}
+<line x1="640" x2="640" y1="70" y2="{H-30}" stroke="{INK2}" stroke-opacity=".35" stroke-dasharray="3 4"/>"""
+    alt = " ".join(" ".join(s for s, _ in p) for p in INTRO)
+    write("intro", theme, doc(W, H, t, head + body + seal + sh, alt, c + shc + AMBIENT_CSS))
+
+
+# ---------------------------------------------------------------- crew notes
+def icon(kind, x, y):
+    s = f'fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
+    if kind == "chart":
+        return (f'<g transform="translate({x},{y})"><path d="M0,30 L0,0 M0,30 L34,30" {s}/>'
+                f'<path d="M4,24 L12,16 L18,20 L30,6" stroke="{RED}" stroke-width="2.2" fill="none" stroke-linecap="round" '
+                f'stroke-linejoin="round" pathLength="1" class="draw loopdraw"/><path d="M24,6 L30,6 L30,12" {s}/></g>')
+    if kind == "dna":
+        return (f'<g transform="translate({x},{y+6}) scale(.55)"><g class="helix">'
+                f'<path d="M0,16 C10,0 22,0 32,16 C42,32 54,32 64,16" fill="none" stroke="{SEA}" stroke-width="3.2"/>'
+                f'<path d="M0,16 C10,32 22,32 32,16 C42,0 54,0 64,16" fill="none" stroke="{RED}" stroke-width="3.2"/>'
+                + "".join(f'<line x1="{lx}" x2="{lx}" y1="{6 if lx % 32 else 14}" y2="{26 if lx % 32 else 18}" stroke="{INK}" stroke-width="2"/>'
+                          for lx in (8, 16, 24, 40, 48, 56)) + '</g></g>')
+    if kind == "lantern":
+        return (f'<g transform="translate({x+17},{y})"><line x1="0" y1="-2" x2="0" y2="4" {s}/><g class="swing">'
+                f'<rect x="-7" y="4" width="14" height="3" rx="1" fill="{INK}"/>'
+                f'<ellipse cx="0" cy="17" rx="13" ry="11" fill="{RED}" stroke="{INK}" stroke-width="1.6"/>'
+                f'<path d="M-6,8 Q-9,17 -6,26 M6,8 Q9,17 6,26 M0,6 L0,28" stroke="#8E1A1F" stroke-width="1" fill="none"/>'
+                f'<ellipse class="glow" cx="0" cy="17" rx="5" ry="6" fill="{STRAW}" opacity=".55"/>'
+                f'<rect x="-7" y="27" width="14" height="3" rx="1" fill="{INK}"/>'
+                f'<path d="M-3,30 L-4,36 M0,30 L0,37 M3,30 L4,36" stroke="{STRAW}" stroke-width="1.4"/></g></g>')
+    if kind == "clap":
+        return (f'<g transform="translate({x},{y+6})"><rect x="0" y="8" width="34" height="22" rx="2" fill="{INK}"/>'
+                f'<text x="17" y="24" text-anchor="middle" class="ty" font-size="8" font-weight="700" fill="#FBF3DF">TAKE 2</text>'
+                f'<g class="clapper"><rect x="0" y="0" width="34" height="7" rx="1.5" fill="#FBF3DF" stroke="{INK}" stroke-width="1.4"/>'
+                + "".join(f'<path d="M{6+k*8},0 L{2+k*8},7" stroke="{INK}" stroke-width="2.4"/>' for k in range(4)) + '</g></g>')
+    return ""
+
+
+CREW = [
+    ("chart", "Trading", "Ranked 349th of 10,000 in the NinjaTrader Arena qualifier and made the Grand Finale. Also passed prop-firm funding evaluations."),
+    ("dna", "Biotech by degree", "Bioinformatics turned out to be good practice for working with messy, noisy data."),
+    ("lantern", "Otaku Club", "Ran 5 events for 150+ people, and did weekly promo for the Cultural Council."),
+    ("clap", "Video", "I edit in Premiere Pro and CapCut, mostly for fun. Also got a Distinction in the Trinity English exam."),
+]
+
+
+def crew(t, theme):
+    W, H = 900, 268
+    notes = ""
+    for i, (ic, title, txt) in enumerate(CREW):
+        x, y = 34 + (i % 2) * 424, 26 + (i // 2) * 118
+        w, h = 408, 104
+        rot = (-.8, .7, .6, -.7)[i]
+        p, _ = paragraph([(txt, False)], x + 70, y + 54, 12.5, 17, w - 92, 0, cls="ink2")
+        notes += (f'<g class="rise"{delay(.15 + i*.12)}><g transform="rotate({rot} {x + w/2} {y})"><g class="sway" style="animation-delay:-{i*1.7:.1f}s">'
+                  f'<path d="{torn(x, y, w, h, 70+i, j=1.4, step=12)}" fill="{t["panel"]}" stroke="{INK2}" stroke-opacity=".4"/>'
+                  f'<path d="{torn(x, y, w, h, 70+i, j=1.4, step=12)}" fill="url(#grain)"/>'
+                  f'<circle cx="{x + w/2}" cy="{y + 6}" r="5" fill="{RED}" stroke="{INK}" stroke-width="1"/>'
+                  f'<circle cx="{x + w/2 - 1.5}" cy="{y + 4.5}" r="1.5" fill="#fff" opacity=".6"/>'
+                  f'{icon(ic, x + 20, y + 30)}'
+                  f'<text x="{x + 70}" y="{y + 34}" class="d ink" font-size="16">{esc(title)}</text>{p}</g></g></g>')
+    c = """
+.loopdraw{animation:ldraw 6s cubic-bezier(.4,0,.2,1) infinite both}
+@keyframes ldraw{0%{stroke-dashoffset:1}30%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+.helix{transform-box:fill-box;transform-origin:center;animation:hlx 3s ease-in-out infinite}
+@keyframes hlx{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:swg 3.6s ease-in-out infinite}
+@keyframes swg{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.glow{animation:glw 2.4s ease-in-out infinite}@keyframes glw{50%{opacity:.95}}
+.clapper{transform-box:fill-box;transform-origin:0 100%;animation:clp 4s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes clp{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-24deg)}76%{transform:rotate(0)}}"""
+    sh, shc = sheen(W, H, 4, 13)
+    write("crew", theme, doc(W, H, t, notes + sh, "Crew notes. " + " ".join(f"{a}: {b}" for _, a, b in CREW),
+                             c + shc + AMBIENT_CSS))
 
 
 # ---------------------------------------------------------------- buttons
@@ -674,9 +1004,13 @@ def main():
     repos = fetch_repo_count()
     for theme, t in THEMES.items():
         hero(t, theme)
+        letter(t, theme)
+        crew(t, theme)
+        for b in BANNERS:
+            banner(t, theme, *b)
         flagship(t, theme)
         for p in PROJECTS:
-            project_card(p, t, theme)
+            project_card(p, t, theme, PROJECTS.index(p))
         earnings(t, theme)
         sectors(t, theme)
         if days:

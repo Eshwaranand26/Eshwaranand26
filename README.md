@@ -7,21 +7,21 @@
 
 <br />
 
-### Who's on the poster
-
-Hey, I'm Eshwar. I'm in my final year at IIT Hyderabad, studying biotech and bioinformatics, which turned out to be
-a roundabout way into data and product work.
-
-In 2025 I interned at QuickVerse, a drone-delivery startup, and spent a lot of that time going college to college
-across Hyderabad and talking to local vendors. Since then I've been building small things on my own: a tool that
-checks WhatsApp forwards against published fact-checks (my family group was the first test), a stock predictor
-that taught me how hard it is to beat a simple baseline, and a few data projects.
-
-I graduate in 2027 and I'm open to roles where I'd learn fast. Product, analytics, data, or something in between.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-hello-dark.svg" />
+  <img src="assets/h-hello-light.svg" width="100%" alt="Who's on the poster" />
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/intro-dark.svg" />
+  <img src="assets/intro-light.svg" width="100%" alt="Hey, I'm Eshwar. I'm in my final year at IIT Hyderabad, studying biotech and bioinformatics, which turned out to be a roundabout way into data and product work. In 2025 I interned at QuickVerse, a drone-delivery startup, and spent a lot of that time going college to college across Hyderabad and talking to local vendors. Since then I've been building small things on my own: a tool that checks WhatsApp forwards against published fact-checks (my family group was the first test), a stock predictor that taught me how hard it is to beat a simple baseline, and a few data projects. I graduate in 2027 and I'm open to roles where I'd learn fast. Product, analytics, data, or something in between." />
+</picture>
 
 <br />
 
-### Treasure maps
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-maps-dark.svg" />
+  <img src="assets/h-maps-light.svg" width="100%" alt="Treasure maps: things I've built" />
+</picture>
 
 <a href="https://github.com/Eshwaranand26/whatsapp-forward-checker"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/card-fact-dark.svg" />
@@ -35,43 +35,52 @@ I graduate in 2027 and I'm open to roles where I'd learn fast. Product, analytic
 <a href="https://github.com/Eshwaranand26/Mental_Health_Score_Predictor"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-mind-dark.svg" /><img src="assets/card-mind-light.svg" width="49%" alt="Mental Health Predictor: predicts student wellbeing from 5,000 survey records, R² 0.88 vs 0.75 baseline, served as a web API." /></picture></a>
 </p>
 
-### Voyage log
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-log-dark.svg" />
+  <img src="assets/h-log-light.svg" width="100%" alt="Voyage log: where I've worked" />
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/earnings-dark.svg" />
   <img src="assets/earnings-light.svg" width="100%" alt="Business Development Intern at QuickVerse, a drone-enabled delivery startup, March to July 2025: 20+ campuses, 10,000+ users, 3x engagement, 50% faster fulfilment, 10+ vendor partnerships." />
 </picture>
 
-### Arsenal
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-arsenal-dark.svg" />
+  <img src="assets/h-arsenal-light.svg" width="100%" alt="Arsenal: tools I reach for" />
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/sectors-dark.svg" />
   <img src="assets/sectors-light.svg" width="100%" alt="Skills in four groups: Product and Strategy, Data and Analytics, AI and ML, Build and Ship." />
 </picture>
 
-### Sea miles
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-miles-dark.svg" />
+  <img src="assets/h-miles-light.svg" width="100%" alt="Sea miles: recent GitHub activity" />
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/volume-dark.svg" />
   <img src="assets/volume-light.svg" width="100%" alt="My GitHub contributions over the last 12 months as a trading-volume chart, refreshed daily." />
 </picture>
 
-### Crew notes
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-crew-dark.svg" />
+  <img src="assets/h-crew-light.svg" width="100%" alt="Crew notes: the other things I do" />
+</picture>
 
-<table>
-<tr>
-<td width="50%">📈 <b>Trading.</b> Ranked 349th of 10,000 in the NinjaTrader Arena qualifier and made the Grand Finale. I've also passed prop-firm funding evaluations.</td>
-<td width="50%">🧬 <b>Biotech by degree.</b> Bioinformatics turned out to be good practice for working with messy, noisy data.</td>
-</tr>
-<tr>
-<td>🎌 <b>Otaku Club.</b> Ran 5 events for 150+ people. I also did weekly promo for the Cultural Council.</td>
-<td>🎬 <b>Video.</b> I edit in Premiere Pro and CapCut, mostly for fun. Also got a Distinction in the Trinity English exam.</td>
-</tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/crew-dark.svg" />
+  <img src="assets/crew-light.svg" width="100%" alt="Crew notes. Trading: ranked 349th of 10,000 in the NinjaTrader Arena qualifier and made the Grand Finale, also passed prop-firm funding evaluations. Biotech by degree: bioinformatics turned out to be good practice for working with messy, noisy data. Otaku Club: ran 5 events for 150+ people, and did weekly promo for the Cultural Council. Video: I edit in Premiere Pro and CapCut, mostly for fun, and got a Distinction in the Trinity English exam." />
+</picture>
 
 <br />
 
-### Message in a bottle
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-bottle-dark.svg" />
+  <img src="assets/h-bottle-light.svg" width="100%" alt="Message in a bottle: get in touch" />
+</picture>
 
 <p>
 <a href="https://linkedin.com/in/eshwar-anand-950b4a345"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/btn-linkedin-dark.svg" /><img src="assets/btn-linkedin-light.svg" height="50" alt="Say hi on LinkedIn" /></picture></a>
