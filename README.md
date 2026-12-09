@@ -13,15 +13,20 @@
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/intro-dark.svg" />
-  <img src="assets/intro-light.svg" width="100%" alt="Hey, I'm Eshwar. I'm in my final year at IIT Hyderabad, studying biotech and bioinformatics, which turned out to be a roundabout way into data and product work. In 2025 I interned at QuickVerse, a drone-delivery startup, and spent a lot of that time going college to college across Hyderabad and talking to local vendors. Since then I've been building small things on my own: a tool that checks WhatsApp forwards against published fact-checks (my family group was the first test), a stock predictor that taught me how hard it is to beat a simple baseline, and a few data projects. I graduate in 2027 and I'm open to roles where I'd learn fast. Product, analytics, data, or something in between." />
+  <img src="assets/intro-light.svg" width="100%" alt="Hey, I'm Eshwar. I'm in my final year at IIT Hyderabad, studying biotech and bioinformatics, which turned out to be a roundabout way into data and product work. In 2025 I interned at QuickVerse, a drone-delivery startup, and spent a lot of that time going college to college across Hyderabad and talking to local vendors. Since then I've been building small things on my own. The newest reads a bacterium's genome and guesses which antibiotics will still work, which is the first time my degree and ML properly met. Before that, a tool that checks WhatsApp forwards against published fact-checks (my family group was the first test), and a stock predictor that taught me how hard it is to beat a simple baseline. I graduate in 2027 and I'm open to roles where I'd learn fast. Product, analytics, data, or something in between." />
 </picture>
 
 <br />
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/h-maps-dark.svg" />
-  <img src="assets/h-maps-light.svg" width="100%" alt="Treasure maps: things I've built" />
+  <img src="assets/h-maps-light.svg" width="100%" alt="Treasure maps: things I've built, newest first" />
 </picture>
+
+<a href="https://github.com/Eshwaranand26/amr-resistance-predictor"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/card-amr-dark.svg" />
+  <img src="assets/card-amr-light.svg" width="100%" alt="Antibiotic Resistance Predictor for Klebsiella pneumoniae: reads a bacterium's genome, predicts resistance to 6 antibiotics and explains each call from a gene catalog, where the LLM only writes the explanation or refuses. Trained on 31,216 lab results from 7,940 genomes. On a lineage split the model beats a catalog lookup rule for ceftazidime (0.83 vs 0.22 MCC), gentamicin and ciprofloxacin, shows no gain for meropenem, and keeps colistin as a negative control. Research only." />
+</picture></a>
 
 <a href="https://github.com/Eshwaranand26/whatsapp-forward-checker"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/card-fact-dark.svg" />
@@ -72,7 +77,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/crew-dark.svg" />
-  <img src="assets/crew-light.svg" width="100%" alt="Crew notes. Trading: ranked 349th of 10,000 in the NinjaTrader Arena qualifier and made the Grand Finale, also passed prop-firm funding evaluations. Biotech by degree: bioinformatics turned out to be good practice for working with messy, noisy data. Otaku Club: ran 5 events for 150+ people, and did weekly promo for the Cultural Council. Video: I edit in Premiere Pro and CapCut, mostly for fun, and got a Distinction in the Trinity English exam." />
+  <img src="assets/crew-light.svg" width="100%" alt="Crew notes. Trading: ranked 349th of 10,000 in the NinjaTrader Arena qualifier and made the Grand Finale, also passed prop-firm funding evaluations. Biotech by degree: bioinformatics was good practice for messy, noisy data, and the antibiotic resistance project is where it finally paid off. Otaku Club: ran 5 events for 150+ people, and did weekly promo for the Cultural Council. Video: I edit in Premiere Pro and CapCut, mostly for fun, and got a Distinction in the Trinity English exam." />
 </picture>
 
 <br />

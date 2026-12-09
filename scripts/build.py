@@ -425,16 +425,16 @@ def hero(t, theme):
 
 # ---------------------------------------------------------------- project cards
 PROJECTS = [
-    dict(slug="stok", file="02", sector="ML · MARKETS", title="SmartStock",
+    dict(slug="stok", file="03", sector="ML · MARKETS", title="SmartStock",
          desc=["Tried to call L&T's next-day move with six", "models, each one up against a simple baseline."],
          stats=[("24 yrs", "of daily data"), ("6", "models compared"), ("63.2%", "vs 58.8% baseline")], seed=3),
-    dict(slug="skil", file="03", sector="SQL · ANALYTICS", title="Job Market Skills",
+    dict(slug="skil", file="04", sector="SQL · ANALYTICS", title="Job Market Skills",
          desc=["Which data skills get asked for most, and", "which ones pay? Dug through real postings in SQL."],
          stats=[("788K", "job postings"), ("24", "skills compared"), ("8 / 8", "top roles need SQL")], seed=11),
-    dict(slug="evgo", file="04", sector="STRATEGY · GTM", title="EV Go-To-Market",
+    dict(slug="evgo", file="05", sector="STRATEGY · GTM", title="EV Go-To-Market",
          desc=["Could a ₹11 lakh city EV find buyers in India?", "Sized the market and planned a small beta."],
          stats=[("~$48B", "market sized"), ("5", "segments ranked"), ("75", "user beta designed")], seed=5),
-    dict(slug="mind", file="05", sector="ML · WELLBEING", title="Mental Health Predictor",
+    dict(slug="mind", file="06", sector="ML · WELLBEING", title="Mental Health Predictor",
          desc=["Guesses a student's wellbeing score from sleep,", "study and screen time. Runs behind a small API."],
          stats=[("5,000", "survey records"), ("R² 0.88", "vs 0.75 baseline"), ("API", "+ web frontend")], seed=9),
 ]
@@ -514,7 +514,7 @@ def flagship(t, theme):
 .b1,.b2,.b3{animation:bb 1s ease-in-out infinite}.b2{animation-delay:.15s}.b3{animation-delay:.3s}
 @keyframes bb{50%{transform:translateY(-3px)}}"""
     body = f"""
-{tlabel(34, 48, "FILE Nº 01", 10.5, "red")}
+{tlabel(34, 48, "FILE Nº 02", 10.5, "red")}
 {tlabel(126, 48, "· MOST WANTED", 10.5)}
 <g class="rise"{delay(.1)}><text x="34" y="92" class="d ink" font-size="27">WhatsApp Forward Checker</text></g>
 <g class="rise"{delay(.2)}>
@@ -527,6 +527,125 @@ def flagship(t, theme):
     write("card-fact", theme, doc(W, H, t, body,
                                   "WhatsApp Forward Checker: paste a forward and it looks for a published fact-check and drafts a polite reply. "
                                   "17K fact-checks, 3 languages, 0 wrong-source answers after fixes, used by about 15 people.", c + shc))
+
+
+# ---------------------------------------------------------------- newest project: antibiotic resistance
+AMR_ROWS = [  # MCC: catalog lookup rule vs model on the lineage split (from the repo's results table)
+    ("ceftazidime", .22, .83, ""), ("meropenem", .84, .81, "no gain"), ("gentamicin", .42, .83, ""),
+    ("ciprofloxacin", .34, .80, ""), ("trimeth / sulfa", .74, .73, "no gain"), ("colistin", .20, .40, "control"),
+]
+AMR_GENES = [(.14, "KPC", RED), (.33, "NDM", RED), (.52, "OXA-48", RED), (.71, "sul1", SEA), (.88, "aac(6')", SEA)]
+
+
+def amr(t, theme):
+    W, H = 900, 340
+    # left: the story
+    tsize = 21
+    while text_width("Antibiotic Resistance Predictor", tsize, .2) > 400:
+        tsize -= .5
+    desc, _ = paragraph([("A lab needs days to grow a bacterium and test each antibiotic. This one", False),
+                         ("reads the genome instead,", True),
+                         ("calls 6 antibiotics, and explains each call from a gene catalog. The LLM only writes the sentence, and it's", False),
+                         ("allowed to say the catalog can't explain it.", True)], 34, 150, 13.5, 19.5, 404, 1.6, cls="ink2")
+    st = ""
+    for i, (v, l) in enumerate([("31,216", "lab results"), ("7,940", "genomes"), ("171", "genes as features"), ("1.4M", "gene hits sorted")]):
+        sx, sy = 34 + (i % 2) * 214, 246 + (i // 2) * 36
+        num, end = odometer(sx, sy, v, 22, "ink", f"a{i}", .5 + i * .12)
+        st += num + f'<g class="rise"{delay(.65 + i*.12)}><text x="{end + 9:.0f}" y="{sy}" class="s ink2" font-size="12" font-style="italic">{esc(l)}</text></g>'
+    left = f"""
+{tlabel(34, 48, "FILE Nº 01", 10.5, "red")}
+{tlabel(126, 48, "· MOST WANTED · BIO × ML", 10.5)}
+<g class="rise"{delay(.1)}><text x="34" y="90" class="d ink" font-size="{tsize}" letter-spacing=".2">Antibiotic Resistance Predictor</text></g>
+<g class="rise"{delay(.2)}><text x="34" y="114" class="s ink2" font-size="13.5" font-style="italic">for <tspan font-weight="700">Klebsiella pneumoniae</tspan>, a WHO critical-priority bacterium</text></g>
+<g class="rise"{delay(.3)}>{desc}</g>
+{st}
+<g class="rise"{delay(1.1)}><text x="34" y="{H-22}" class="s ink2" font-size="11" font-style="italic">Research only. Built on public data and never tested on a real patient sample.</text></g>
+<g transform="translate(418,40) rotate(-9)"><g class="newstamp"><rect x="-34" y="-15" width="68" height="28" rx="3" fill="none" stroke="{RED}" stroke-width="2.4"/>
+<rect x="-30" y="-11" width="60" height="20" rx="2" fill="none" stroke="{RED}" stroke-width=".8"/>
+<text x="0" y="5" text-anchor="middle" class="d red" font-size="15" letter-spacing="1">NEW</text></g></g>"""
+
+    # right: genome scan on top, then "does ML beat a lookup table?" dumbbells
+    px, py, pw, ph = 470, 26, 400, H - 48
+    dx0, dx1, dy = px + 20, px + pw - 20, py + 46
+    helix_a = "M" + " L".join(f"{dx0 + k*4:.1f},{dy + 9*math.sin(k*4/26*math.pi):.1f}" for k in range(int((dx1-dx0)/4) + 1))
+    helix_b = "M" + " L".join(f"{dx0 + k*4:.1f},{dy - 9*math.sin(k*4/26*math.pi):.1f}" for k in range(int((dx1-dx0)/4) + 1))
+    rungs = "".join(f'<line x1="{x:.0f}" x2="{x:.0f}" y1="{dy - 7*abs(math.sin((x-dx0)/26*math.pi)):.1f}" '
+                    f'y2="{dy + 7*abs(math.sin((x-dx0)/26*math.pi)):.1f}" stroke="{INK2}" stroke-width="1.2" opacity=".55"/>'
+                    for x in range(dx0 + 6, dx1, 13))
+    scan_t, scan_d = 7.0, 2.0
+    genes = ""
+    for f, name, col in AMR_GENES:
+        gx = dx0 + (dx1 - dx0) * f
+        hit = scan_d + f * scan_t * .7
+        genes += (f'<rect x="{gx-3:.1f}" y="{dy-11}" width="6" height="22" rx="2" fill="{col}" stroke="{INK}" stroke-width=".8" '
+                  f'class="gene" style="animation-delay:{hit:.2f}s"/>'
+                  f'<g class="glab" style="animation-delay:{hit:.2f}s"><text x="{gx:.1f}" y="{dy+26}" text-anchor="middle" class="ty" '
+                  f'font-size="9" font-weight="700" fill="{col}">{esc(name)}</text></g>')
+    scan = (f'<clipPath id="scl"><rect x="{dx0-6}" y="{dy-18}" width="{dx1-dx0+12}" height="36"/></clipPath>'
+            f'<g clip-path="url(#scl)"><g class="scan" style="animation-delay:{scan_d}s">'
+            f'<rect x="{dx0-30}" y="{dy-18}" width="26" height="36" fill="url(#scg)"/>'
+            f'<line x1="{dx0-4}" x2="{dx0-4}" y1="{dy-18}" y2="{dy+18}" stroke="{RED}" stroke-width="1.6"/></g></g>')
+    ax0, ax1 = px + 128, px + pw - 52
+    X = lambda v: ax0 + (ax1 - ax0) * v
+    rows = ""
+    for i, (drug, base, model, note) in enumerate(AMR_ROWS):
+        ry = py + 132 + i * 23
+        d0 = 1.4 + i * .22
+        ctrl = note == "control"
+        col = INK2 if ctrl else RED
+        rows += (f'<g class="rise"{delay(d0 - .2)}><text x="{px+20}" y="{ry+4}" class="s {"ink2" if ctrl else "ink"}" font-size="12.5"'
+                 f'{" font-style=\"italic\"" if ctrl else ""}>{esc(drug)}</text></g>'
+                 f'<line x1="{ax0}" x2="{ax1}" y1="{ry}" y2="{ry}" stroke="{INK2}" stroke-opacity=".18"/>'
+                 f'<circle cx="{X(base):.1f}" cy="{ry}" r="4.5" fill="{t["bubble"]}" stroke="{INK}" stroke-width="1.4" class="pop"{delay(d0)}/>'
+                 f'<path d="M{X(base):.1f},{ry} L{X(model):.1f},{ry}" pathLength="1" stroke="{col}" stroke-width="2.4" '
+                 f'stroke-linecap="round" class="pen" style="animation-duration:.5s;animation-delay:{d0+.25:.2f}s"/>'
+                 f'<circle cx="{X(model):.1f}" cy="{ry}" r="5.5" fill="{col}" stroke="{INK}" stroke-width="1.2" class="ping" '
+                 f'style="animation:pop .6s cubic-bezier(.34,1.56,.64,1) {d0+.7:.2f}s both,ping 9s ease-in-out {d0+4+i*.5:.2f}s infinite"/>'
+                 f'<g class="fade"{delay(d0+.8)}><text x="{px+pw-16}" y="{ry+4}" text-anchor="end" class="d ink" font-size="12.5">'
+                 f'{model:.2f}</text></g>')
+        if note:
+            if note == "no gain":
+                lx, anc, lbl = min(X(base), X(model)) - 10, "end", "no gain over lookup"
+            else:
+                lx, anc, lbl = X(model) + 12, "start", "kept as a negative control"
+            rows += (f'<g class="fade"{delay(d0+1.1)}><text x="{lx:.1f}" y="{ry+3.5}" text-anchor="{anc}" class="s red" font-size="10" '
+                     f'font-style="italic">{lbl}</text></g>')
+    ticks = "".join(f'<text x="{X(v):.1f}" y="{py+ph-26}" text-anchor="middle" class="ty ink2" font-size="9">{v:g}</text>'
+                    f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{py+118}" y2="{py+ph-38}" stroke="{INK2}" stroke-opacity=".15" stroke-dasharray="2 3"/>'
+                    for v in (0, .5, 1))
+    right = f"""
+<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10" fill="{t['panel']}" stroke="{INK2}" stroke-opacity=".5"/>
+{tlabel(px+20, py+22, "1 · READ THE GENOME", 9.5)}
+<path d="{helix_a}" fill="none" stroke="{SEA}" stroke-width="2" class="draw" style="animation-duration:1.4s;animation-delay:.3s" pathLength="1"/>
+<path d="{helix_b}" fill="none" stroke="{SEA2}" stroke-width="2" opacity=".7" class="draw" style="animation-duration:1.4s;animation-delay:.45s" pathLength="1"/>
+<g class="fade"{delay(1)}>{rungs}</g>
+{genes}{scan}
+{tlabel(px+20, py+106, "2 · ML VS. A LOOKUP TABLE", 9.5)}
+<g class="fade"{delay(1.2)}><circle cx="{px+pw-150}" cy="{py+102}" r="3.5" fill="{t['bubble']}" stroke="{INK}"/>
+<text x="{px+pw-142}" y="{py+106}" class="s ink2" font-size="10.5" font-style="italic">catalog rule</text>
+<circle cx="{px+pw-72}" cy="{py+102}" r="4" fill="{RED}" stroke="{INK}"/>
+<text x="{px+pw-64}" y="{py+106}" class="s ink2" font-size="10.5" font-style="italic">model</text></g>
+{ticks}
+{rows}
+<text x="{px+20}" y="{py+ph-10}" class="s ink2" font-size="10.5" font-style="italic">MCC on a lineage split, so near-identical outbreak genomes never sit on both sides.</text>"""
+    c = f"""
+.newstamp{{transform-box:fill-box;transform-origin:center;animation:nst .8s cubic-bezier(.2,1.4,.4,1) 2.4s both}}
+@keyframes nst{{0%{{opacity:0;transform:scale(2.4) rotate(14deg)}}45%{{opacity:.9;transform:scale(1.35) rotate(4deg)}}100%{{opacity:1;transform:none}}}}
+.scan{{animation:scan {scan_t}s cubic-bezier(.45,0,.55,1) infinite both}}
+@keyframes scan{{0%{{transform:translateX(0);opacity:0}}5%{{opacity:1}}70%{{transform:translateX({dx1-dx0+8}px);opacity:1}}76%,100%{{transform:translateX({dx1-dx0+8}px);opacity:0}}}}
+.gene{{transform-box:fill-box;transform-origin:center;animation:gene {scan_t}s ease-out infinite both}}
+@keyframes gene{{0%{{opacity:.25;transform:scaleY(.5)}}4%{{opacity:1;transform:scaleY(1.35)}}12%,88%{{opacity:1;transform:none}}100%{{opacity:.25;transform:scaleY(.5)}}}}
+.glab{{animation:glab {scan_t}s ease-out infinite both}}
+@keyframes glab{{0%{{opacity:0;transform:translateY(4px)}}6%,86%{{opacity:1;transform:none}}96%,100%{{opacity:0}}}}"""
+    defs = (f'<defs><linearGradient id="scg" x1="0" x2="1"><stop offset="0" stop-color="{STRAW}" stop-opacity="0"/>'
+            f'<stop offset="1" stop-color="{STRAW}" stop-opacity=".7"/></linearGradient></defs>')
+    sh, shc = sheen(W, H, 3.5, 12)
+    alt = ("Antibiotic Resistance Predictor for Klebsiella pneumoniae. Reads a bacterium's genome, predicts resistance to 6 antibiotics "
+           "and explains each call from a gene catalog; the LLM only writes the explanation or refuses. Trained on 31,216 lab results "
+           "from 7,940 genomes. MCC on a lineage split versus a catalog lookup rule: ceftazidime 0.83 vs 0.22, meropenem 0.81 vs 0.84 "
+           "(no gain), gentamicin 0.83 vs 0.42, ciprofloxacin 0.80 vs 0.34, trimethoprim/sulfamethoxazole 0.73 vs 0.74, "
+           "colistin 0.40 vs 0.20 (kept as a negative control). Research only.")
+    write("card-amr", theme, doc(W, H, t, defs + left + right + sh, alt, c + shc + AMBIENT_CSS))
 
 
 # ---------------------------------------------------------------- experience
@@ -562,7 +681,7 @@ def earnings(t, theme):
 SECTORS = [
     ("Product & Strategy", RED, ["Market sizing", "Go-to-market", "Customer segments", "A/B test design", "PRDs & roadmaps"]),
     ("Data & Analytics", SEA, ["SQL · PostgreSQL", "Excel models", "Python · pandas", "Tableau · Power BI", "Metrics & evaluation"]),
-    ("AI & ML", STRAW, ["RAG · LangChain", "Vector search", "scikit-learn · XGBoost", "TensorFlow · Keras", "Model baselining"]),
+    ("AI & ML", STRAW, ["RAG · LangChain", "Chroma · vector search", "scikit-learn · XGBoost", "TensorFlow · Keras", "SHAP explanations"]),
     ("Build & Ship", LEAF, ["FastAPI · REST", "Streamlit apps", "Docker", "Git · GitHub", "Pydantic"]),
 ]
 
@@ -847,7 +966,7 @@ def mascot(kind):
 
 BANNERS = [
     ("hello", "01", "Who's on the poster", "the short version", "gull"),
-    ("maps", "02", "Treasure maps", "things I've built, tap one to open it", "ship"),
+    ("maps", "02", "Treasure maps", "things I've built, newest first", "ship"),
     ("log", "03", "Voyage log", "where I've worked so far", "drone"),
     ("arsenal", "04", "Arsenal", "tools I reach for", "compass"),
     ("miles", "05", "Sea miles", "how much I've been shipping lately", "whale"),
@@ -877,9 +996,10 @@ INTRO = [
      ("studying biotech and bioinformatics, which turned out to be a roundabout way into data and product work.", False)],
     [("In 2025 I interned at", False), ("QuickVerse,", True), ("a drone-delivery startup, and spent a lot of that time going", False),
      ("college to college", True), ("across Hyderabad and talking to local vendors.", False)],
-    [("Since then I've been building small things on my own: a tool that checks WhatsApp forwards against published "
-      "fact-checks (my family group was the first test), a stock predictor that taught me", False),
-     ("how hard it is to beat a simple baseline,", True), ("and a few data projects.", False)],
+    [("Since then I've been building small things on my own. The newest reads a bacterium's genome and guesses which "
+      "antibiotics will still work, which is", False), ("the first time my degree and ML properly met.", True),
+     ("Before that, a tool that checks WhatsApp forwards against published fact-checks (my family group was the first test), "
+      "and a stock predictor that taught me", False), ("how hard it is to beat a simple baseline.", True)],
     [("I graduate in 2027 and I'm", False), ("open to roles where I'd learn fast.", True),
      ("Product, analytics, data, or something in between.", False)],
 ]
@@ -953,7 +1073,7 @@ def icon(kind, x, y):
 
 CREW = [
     ("chart", "Trading", "Ranked 349th of 10,000 in the NinjaTrader Arena qualifier and made the Grand Finale. Also passed prop-firm funding evaluations."),
-    ("dna", "Biotech by degree", "Bioinformatics turned out to be good practice for working with messy, noisy data."),
+    ("dna", "Biotech by degree", "Bioinformatics was good practice for messy, noisy data. The antibiotic resistance project is where it finally paid off."),
     ("lantern", "Otaku Club", "Ran 5 events for 150+ people, and did weekly promo for the Cultural Council."),
     ("clap", "Video", "I edit in Premiere Pro and CapCut, mostly for fun. Also got a Distinction in the Trinity English exam."),
 ]
@@ -1008,6 +1128,7 @@ def main():
         crew(t, theme)
         for b in BANNERS:
             banner(t, theme, *b)
+        amr(t, theme)
         flagship(t, theme)
         for p in PROJECTS:
             project_card(p, t, theme, PROJECTS.index(p))
